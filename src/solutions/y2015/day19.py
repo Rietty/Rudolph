@@ -3,9 +3,6 @@ from collections import defaultdict
 
 from utils.decorators import benchmark
 
-INPUT_STRING = "ORnPBPMgArCaCaCaSiThCaCaSiThCaCaPBSiRnFArRnFArCaCaSiThCaCaSiThCaCaCaCaCaCaSiRnFYFArSiRnMgArCaSiRnPTiTiBFYPBFArSiRnCaSiRnTiRnFArSiAlArPTiBPTiRnCaSiAlArCaPTiTiBPMgYFArPTiRnFArSiRnCaCaFArRnCaFArCaSiRnSiRnMgArFYCaSiRnMgArCaCaSiThPRnFArPBCaSiRnMgArCaCaSiThCaSiRnTiMgArFArSiThSiThCaCaSiRnMgArCaCaSiRnFArTiBPTiRnCaSiAlArCaPTiRnFArPBPBCaCaSiThCaPBSiThPRnFArSiThCaSiThCaSiThCaPTiBSiRnFYFArCaCaPRnFArPBCaCaPBSiRnTiRnFArCaPRnFArSiRnCaCaCaSiThCaRnCaFArYCaSiRnFArBCaCaCaSiThFArPBFArCaSiRnFArRnCaCaCaFArSiRnFArTiRnPMgArF"
-TEST_INPUT_STRING = "HOH"
-
 
 def all_replacements(molecule: str, mapping: dict[str, list[str]]) -> set[str]:
     results: set[str] = set()
@@ -44,27 +41,32 @@ def fewest_steps(target: str, mapping: dict[str, list[str]]) -> int:
 
 
 @benchmark
-def part_a(data: dict[str, list[str]]) -> int:
-    return len(all_replacements(INPUT_STRING, data))
+def part_a(data: tuple[dict[str, list[str]], str]) -> int:
+    mapping, target = data
+    return len(all_replacements(target, mapping))
 
 
 @benchmark
-def part_b(data: dict[str, list[str]]) -> int:
-    return fewest_steps(INPUT_STRING, data)
+def part_b(data: tuple[dict[str, list[str]], str]) -> int:
+    mapping, target = data
+    return fewest_steps(target, mapping)
 
 
 @benchmark
-def parse(data: str) -> dict[str, list[str]]:
+def parse(data: str) -> tuple[dict[str, list[str]], str]:
+    rules, target = data.strip().split("\n\n")
     mapping: defaultdict[str, list[str]] = defaultdict(list)
-    for line in data.splitlines()[:-2]:
-        molecules = line.split(" => ")
-        mapping[molecules[0]].append(molecules[1])
-    return mapping
+    for line in rules.splitlines():
+        src, dst = line.split(" => ")
+        mapping[src].append(dst)
+    return mapping, target
 
 
 test_data_a = """H => HO
 H => OH
 O => HH
+
+HOH
 """
 
 test_data_b = test_data_a
