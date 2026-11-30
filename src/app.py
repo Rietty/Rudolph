@@ -1,5 +1,6 @@
 import importlib
 import sys
+from pathlib import Path
 from typing import Literal, TypedDict, Unpack, cast, get_args
 
 import cloup
@@ -8,7 +9,7 @@ from loguru import logger as log
 
 from utils.solver import solve_problem, test_problem
 
-dotenv.load_dotenv()
+dotenv.load_dotenv(Path(__file__).resolve().parent.parent / ".env", override=True)
 
 
 class MainKwargs(TypedDict):
