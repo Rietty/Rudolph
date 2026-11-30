@@ -28,34 +28,27 @@ def part_a(data: Grid[str]) -> int:
 
 @benchmark
 def part_b(data: Grid[str]) -> int:
-    old = data
+    old = deepcopy(data)
+    w, h = old.width, old.height
+    corners = [(0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1)]
+    for x, y in corners:
+        old[x][y] = "#"
+
     for _ in range(100):
         new = deepcopy(old)
-        for x in range(old.width):
-            for y in range(old.height):
+        for x in range(w):
+            for y in range(h):
                 lit_neighbours = sum(
                     v == "#" for v in old.get_neighbour_values(x, y, diagonals=True)
                 )
-                if old[x][y] == "#" and (lit_neighbours == 2 or lit_neighbours == 3):
-                    new[x][y] = "#"
-                elif old[x][y] == "#":
-                    new[x][y] = "."
-                elif old[x][y] == "." and lit_neighbours == 3:
-                    new[x][y] = "#"
+                if old[x][y] == "#":
+                    new[x][y] = "#" if lit_neighbours in (2, 3) else "."
                 else:
-                    new[x][y] = "."
-
-                # Force corners lit
-                if x == 0 and y == 0:
-                    new[x][y] = "#"
-                if x == old.width - 1 and y == 0:
-                    new[x][y] = "#"
-                if x == 0 and y == old.height - 1:
-                    new[x][y] = "#"
-                if x == old.width - 1 and y == old.height - 1:
-                    new[x][y] = "#"
+                    new[x][y] = "#" if lit_neighbours == 3 else "."
+        for x, y in corners:
+            new[x][y] = "#"
         old = new
-    return sum(old[x][y] == "#" for x in range(data.width) for y in range(data.height))
+    return sum(old[x][y] == "#" for x in range(w) for y in range(h))
 
 
 @benchmark
