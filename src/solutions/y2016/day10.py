@@ -6,10 +6,11 @@ import networkx as nx
 from utils.decorators import benchmark
 
 type Node = tuple[str, int]
+type BotGraph = nx.MultiDiGraph[Node]
 
 
 def simulate(
-    g: nx.MultiDiGraph, low_target: int, high_target: int
+    g: BotGraph, low_target: int, high_target: int
 ) -> tuple[int | None, dict[int, list[int]]]:
     chips = {n: list(d.get("values", [])) for n, d in g.nodes(data=True)}
     ready = deque(n for n, v in chips.items() if n[0] == "bot" and len(v) == 2)
@@ -33,18 +34,19 @@ def simulate(
 
 
 @benchmark
-def part_a(data: nx.MultiDiGraph) -> int:
-    return simulate(data, 17, 61)[0] or -1
+def part_a(data: BotGraph) -> int:
+    comparer = simulate(data, 17, 61)[0]
+    return -1 if comparer is None else comparer
 
 
 @benchmark
-def part_b(data: nx.MultiDiGraph) -> int:
+def part_b(data: BotGraph) -> int:
     return prod(simulate(data, 17, 61)[1][i][0] for i in (0, 1, 2))
 
 
 @benchmark
-def parse(data: str) -> nx.MultiDiGraph:
-    g: nx.MultiDiGraph = nx.MultiDiGraph()
+def parse(data: str) -> BotGraph:
+    g: BotGraph = nx.MultiDiGraph()
 
     for line in data.strip().splitlines():
         match line.split():

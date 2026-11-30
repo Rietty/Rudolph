@@ -7,7 +7,7 @@ type Coordinates = tuple[int, int]
 
 def generate_antinode_pair(
     a: Coordinates, b: Coordinates, n: int, m: int
-) -> Coordinates:
+) -> Coordinates | None:
     ax, ay = a
     bx, by = b
     nx = bx + (bx - ax)
@@ -16,7 +16,7 @@ def generate_antinode_pair(
     if 0 <= nx < n and 0 <= ny < m:
         return nx, ny
 
-    return -1, -1
+    return None
 
 
 def generate_antinode_line(
@@ -45,7 +45,7 @@ def part_a(data: tuple[dict[str, list[Coordinates]], int, int]) -> int:
     antennas, n, m = data
     antinodes: set[Coordinates] = set()
 
-    for _, coords in antennas.items():
+    for coords in antennas.values():
         for a, b in itertools.combinations(coords, 2):
             if antinode := generate_antinode_pair(a, b, n, m):
                 antinodes.add(antinode)
@@ -60,7 +60,7 @@ def part_b(data: tuple[dict[str, list[Coordinates]], int, int]) -> int:
     antennas, n, m = data
     antinodes: set[Coordinates] = set()
 
-    for _, coords in antennas.items():
+    for coords in antennas.values():
         for a, b in itertools.combinations(coords, 2):
             if antinode := generate_antinode_line(a, b, n, m):
                 antinodes.update(antinode)
@@ -72,12 +72,13 @@ def part_b(data: tuple[dict[str, list[Coordinates]], int, int]) -> int:
 
 @benchmark
 def parse(data: str) -> tuple[dict[str, list[Coordinates]], int, int]:
+    lines = data.splitlines()
     antennas: dict[str, list[Coordinates]] = {}
-    for y, line in enumerate(data.splitlines()):
+    for y, line in enumerate(lines):
         for x, char in enumerate(line):
             if char != ".":
                 antennas.setdefault(char, []).append((x, y))
-    return antennas, len(data), len(data[0])
+    return antennas, len(lines[0]), len(lines)
 
 
 test_data_a = """............

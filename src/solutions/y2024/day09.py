@@ -1,7 +1,4 @@
-from collections import deque
 from dataclasses import dataclass
-
-from loguru import logger as log
 
 from utils.decorators import benchmark
 
@@ -33,56 +30,34 @@ def defragment_disk(blocks: list[Block]) -> None:
 
 
 def super_defragment_disk(blocks: list[Block]) -> None:
-    # Keep track of all the file blocks.
-    file_blocks: deque[tuple[int, int, int]] = deque()
+    files: list[tuple[int, int, int]] = []
+    start = 0
+    while start < len(blocks):
+        end = start
+        while end < len(blocks) and blocks[end].id == blocks[start].id:
+            end += 1
+        if blocks[start].type:
+            files.append((start, end - start, blocks[start].id))
+        start = end
 
-    # Go through the blocks using pointers to keep track of the size of the same type of blocks and their starting index to add to the deques.
-    left, right = 0, 0
-    while right < len(blocks):
-        while (
-            right < len(blocks)
-            and blocks[right].type == blocks[left].type
-            and blocks[right].id == blocks[left].id
-        ):
-            right += 1
+    for start, size, block_id in reversed(files):
+        gap_start = 0
+        while gap_start < start:
+            if blocks[gap_start].type:
+                gap_start += 1
+                continue
 
-        if blocks[left].type:
-            file_blocks.append((left, right - left, blocks[left].id))
+            gap_end = gap_start
+            while gap_end < start and not blocks[gap_end].type:
+                gap_end += 1
 
-        left = right
+            if gap_end - gap_start >= size:
+                for i in range(size):
+                    blocks[gap_start + i] = Block(id=block_id, type=True)
+                    blocks[start + i] = Block(id=-1, type=False)
+                break
 
-    # Keep track of where we are in the current blocks list and we iterate until file_blocks is empty.
-    while file_blocks:
-        # Start from the index 0 of the blocks list.
-        left, right = 0, 0
-
-        # Pop the first element from the file_blocks list.
-        start, size, block_id = file_blocks.pop()
-
-        while blocks[left].type:
-            left += 1
-
-        right = left
-
-        while not blocks[right].type:
-            right += 1
-
-        # Calculate the size of the free space.
-        free_space = right - left
-
-        log.debug(f"Free space is from {left} to {right} with size {free_space}")
-
-        # Check if the free space is enough to fit the file.
-        if free_space >= size:
-            # If the free space is enough, take the block info we popped, and use it to set the next size blocks to the file with correct id.
-            for i in range(start, start + size):
-                blocks[left + i - start] = Block(id=block_id, type=True)
-
-            left += size
-        else:
-            continue
-
-        log.debug("Blocks: %s", "".join(map(str, blocks)))
+            gap_start = gap_end
 
 
 def calculate_checksum(blocks: list[Block]) -> int:

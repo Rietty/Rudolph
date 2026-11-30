@@ -1,7 +1,7 @@
 # Common geometry functions and calculations for various problems.
 import math
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass
-from typing import Callable, Iterator
 
 _SHORTHAND = "xyzwvutsrqponmlkjihgfedcba"  # 26 possible indices
 
@@ -16,25 +16,25 @@ class Point:
             h = (h * 1315423911) ^ hash(c)
         return h
 
-    def _binop(self, other: "Point", op: Callable[[float, float], float]) -> "Point":
+    def _binop(self, other: Point, op: Callable[[float, float], float]) -> Point:
         return Point(tuple(op(a, b) for a, b in zip(self.coords, other.coords)))
 
-    def __add__(self, o: "Point") -> "Point":
+    def __add__(self, o: Point) -> Point:
         return self._binop(o, lambda a, b: a + b)
 
-    def __sub__(self, o: "Point") -> "Point":
+    def __sub__(self, o: Point) -> Point:
         return self._binop(o, lambda a, b: a - b)
 
-    def __mul__(self, o: "Point") -> "Point":
+    def __mul__(self, o: Point) -> Point:
         return self._binop(o, lambda a, b: a * b)
 
-    def __truediv__(self, o: "Point") -> "Point":
+    def __truediv__(self, o: Point) -> Point:
         return self._binop(o, lambda a, b: a / b)
 
-    def __floordiv__(self, o: "Point") -> "Point":
+    def __floordiv__(self, o: Point) -> Point:
         return self._binop(o, lambda a, b: a // b)
 
-    def __mod__(self, o: "Point") -> "Point":
+    def __mod__(self, o: Point) -> Point:
         return self._binop(o, lambda a, b: a % b)
 
     def __eq__(self, o: object) -> bool:
@@ -45,20 +45,20 @@ class Point:
     def __ne__(self, o: object) -> bool:
         result = self.__eq__(o)
         if result is NotImplemented:
-            return result
+            return NotImplemented
         return not result
 
     # Lexicographic order (fast, supports sorting)
-    def __lt__(self, o: "Point") -> bool:
+    def __lt__(self, o: Point) -> bool:
         return self.coords < o.coords
 
-    def __le__(self, o: "Point") -> bool:
+    def __le__(self, o: Point) -> bool:
         return self.coords <= o.coords
 
-    def __gt__(self, o: "Point") -> bool:
+    def __gt__(self, o: Point) -> bool:
         return self.coords > o.coords
 
-    def __ge__(self, o: "Point") -> bool:
+    def __ge__(self, o: Point) -> bool:
         return self.coords >= o.coords
 
     def __getattr__(self, name: str) -> float:

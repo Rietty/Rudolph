@@ -25,7 +25,7 @@ def compute(registers: list[int], program: list[int]) -> list[int]:
     while not halt:
         try:
             ins, op = program[ip], program[ip + 1]
-        except Exception:
+        except Exception:  # noqa: BLE001
             halt = True
             continue
 
@@ -42,7 +42,7 @@ def compute(registers: list[int], program: list[int]) -> list[int]:
 
         match ins:
             case Instruction.ADV.value:
-                a = math.trunc((a / (2**combo)))
+                a = math.trunc(a / (2**combo))
             case Instruction.BXL.value:
                 b = b ^ op
             case Instruction.BST.value:
@@ -56,9 +56,9 @@ def compute(registers: list[int], program: list[int]) -> list[int]:
             case Instruction.OUT.value:
                 res.append(combo % 8)
             case Instruction.BDV.value:
-                b = math.trunc((a / (2**combo)))
+                b = math.trunc(a / (2**combo))
             case Instruction.CDV.value:
-                c = math.trunc((a / (2**combo)))
+                c = math.trunc(a / (2**combo))
             case _:
                 pass
 
@@ -82,7 +82,7 @@ def part_b(data: tuple[list[int], list[int]]) -> int:
     current = 0
 
     for digit in range(len(program) - 1, -1, -1):
-        for i in range(0, int(1e10)):
+        for i in range(int(1e10)):
             candidate = current + (1 << (digit * 3)) * i
             output = compute([candidate, 0, 0], program)
             if output[digit:] == program[digit:]:
