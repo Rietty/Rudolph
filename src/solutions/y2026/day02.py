@@ -11,10 +11,8 @@ def part_a(data: str) -> int:
 
 @benchmark
 def part_b(data: str) -> int:
-    s = "r" + "".join(
-        sorted(data, key=lambda c: -"roygbv".index(c) % 6)
-    )  # sort backwards for score prio (r=0, v=1, o=5)
-    return sum(("roygbv".index(b) - "roygbv".index(a)) % 6 or 6 for a, b in pairwise(s))
+    t = {c: -"roygbv".index(c) % 6 for c in "roygbv"}
+    return 6 * len(data) - max((t[c] for c in set(data)), default=0)
 
 
 @benchmark
