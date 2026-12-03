@@ -1,5 +1,4 @@
-"""Defined constants to be used."""
-
+# Defined constants to be used.
 import re
 from typing import Final
 

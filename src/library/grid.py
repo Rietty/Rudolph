@@ -1,5 +1,4 @@
 # Grid implementation that can be useful for various problems.
-
 from collections import deque
 from collections.abc import Callable, Iterator
 from heapq import heappop, heappush
