@@ -40,7 +40,7 @@ dev = [
 [tool.ruff]
 line-length = 88
 target-version = "py314"
-extend-select = ["I"]
+lint.extend-select = ["I"]
 
 [tool.isort]
 profile = "black"
