@@ -1,7 +1,6 @@
 # Grid implementation that can be useful for various problems.
 
-from collections.abc import Callable
-from typing import Iterator
+from collections.abc import Callable, Iterator
 
 from library.constants import Cardinals, Ordinals
 
@@ -166,6 +165,22 @@ class Grid[T]:
                     skip -= 1
 
         return -1, -1  # Not found
+
+    def find_all(self, value: T) -> set[tuple[int, int]]:
+        """Find every position in the grid that holds a given value.
+
+        Args:
+            value (T): Value to search for.
+
+        Returns:
+            set[tuple[int, int]]: Set of (row, column) coordinates where the value occurs.
+        """
+        return {
+            (r, c)
+            for r, row in enumerate(self.grid)
+            for c, v in enumerate(row)
+            if v == value
+        }
 
     def rotate_row(self, row: int, shift: int) -> None:
         """Rotate a row horizontally with wraparound.
