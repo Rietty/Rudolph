@@ -17,9 +17,10 @@ def part_b(data: Grid[str]) -> int:
     trees = data.find_all("#")
     return (
         sum(
-            (r1 - dc, c1 + dr) in trees
-            and (r2 - dc, c2 + dr) in trees  # figure out remaining corners
-            for (r1, c1) in trees  # get edges of trees
+            # figure out remaining corners (2 left)
+            (r1 - dc, c1 + dr) in trees and (r2 - dc, c2 + dr) in trees
+            # edge of trees
+            for (r1, c1) in trees
             for (r2, c2) in trees
             if (dr := r2 - r1, dc := c2 - c1) and (dr, dc) != (0, 0)  # get edge vector
         )
