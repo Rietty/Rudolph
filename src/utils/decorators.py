@@ -1,8 +1,8 @@
-import functools
 import gc
 import statistics
 import time
 from collections.abc import Callable
+from functools import wraps
 from typing import overload
 
 from loguru import logger as log
@@ -38,13 +38,18 @@ def benchmark[**P, R](
     def decorator(fn: Callable[P, R]) -> Callable[P, R]:
         label = "Parsing" if fn.__name__ == "parse" else "Solving"
 
-        @functools.wraps(fn)
+        @wraps(fn)
         def wrapper(*args: P.args, **kwargs: P.kwargs) -> R:
             start = time.perf_counter_ns()
             result = fn(*args, **kwargs)
+            first = time.perf_counter_ns() - start
+
+            if runs < 2:
+                log.debug(f"{label} | {format_ns(first)}")
+                return result
 
             for _ in range(warmup):
-                result = fn(*args, **kwargs)
+                fn(*args, **kwargs)
 
             gc.collect()
             gc_was_enabled = gc.isenabled()
@@ -53,14 +58,14 @@ def benchmark[**P, R](
             try:
                 for _ in range(runs):
                     start = time.perf_counter_ns()
-                    result = fn(*args, **kwargs)
+                    fn(*args, **kwargs)
                     samples.append(time.perf_counter_ns() - start)
             finally:
                 if gc_was_enabled:
                     gc.enable()
 
             mean = statistics.fmean(samples)
-            stdev = statistics.stdev(samples) if runs > 1 else 0.0
+            stdev = statistics.stdev(samples)
             sem = stdev / runs**0.5
 
             log.debug(
@@ -72,4 +77,23 @@ def benchmark[**P, R](
 
     if func is not None:
         return decorator(func)
+    return decorator
+
+
+def answer[**P, R](expected: R) -> Callable[[Callable[P, R]], Callable[P, R]]:
+    def decorator(func: Callable[P, R]) -> Callable[P, R]:
+        checked = False
+
+        @wraps(func)
+        def wrapper(*args: P.args, **kwargs: P.kwargs) -> R:
+            nonlocal checked
+            result = func(*args, **kwargs)
+            if not checked:
+                checked = True
+                if result != expected:
+                    log.error(f"got {result!r}, expected {expected!r}")
+            return result
+
+        return wrapper
+
     return decorator

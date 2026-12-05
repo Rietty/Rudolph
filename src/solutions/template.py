@@ -1,18 +1,20 @@
 from utils.decorators import benchmark
 
+type Data = list[str]
+
 
 @benchmark
-def part_a(data: list[str]) -> int:
+def part_a(data: Data) -> int:
     return 0
 
 
 @benchmark
-def part_b(data: list[str]) -> int:
+def part_b(data: Data) -> int:
     return 0
 
 
 @benchmark
-def parse(data: str) -> list[str]:
+def parse(data: str) -> Data:
     return data.splitlines()
 
 
