@@ -1,9 +1,9 @@
-from typing import Callable
+from collections.abc import Callable
+from typing import Literal
 
 from aocd import get_data, submit
 from aocd.models import Puzzle
 from loguru import logger as log
-from typing_extensions import Literal
 
 
 def solve_problem[T](
