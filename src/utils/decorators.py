@@ -60,14 +60,11 @@ def benchmark[**P, R](
                     gc.enable()
 
             mean = statistics.fmean(samples)
-            median = statistics.median(samples)
             stdev = statistics.stdev(samples) if runs > 1 else 0.0
             sem = stdev / runs**0.5
 
             log.debug(
-                f"{label} | min: {format_ns(min(samples))} | "
-                f"median: {format_ns(median)} | mean: {format_ns(mean)} ± {format_ns(sem)} | "
-                f"σ: {format_ns(stdev)}"
+                f"{label} | mean: {format_ns(mean)} ± {format_ns(sem)} | σ: {format_ns(stdev)}"
             )
             return result
 
