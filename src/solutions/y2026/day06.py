@@ -27,8 +27,9 @@ def part_b(data: Data) -> str:
 
     T = np.array([t[k] for k in (1, 2, 3)])
     c = np.linalg.lstsq(D[:, 1:3], D[:, 3], rcond=None)[0]
+    x, y = np.rint(T[0] + c @ (T[1:] - T[0])).astype(int)
 
-    return ",".join(map(str, np.rint(T[0] + c @ (T[1:] - T[0])).astype(int)))
+    return f"{x},{y}"
 
 
 @benchmark
