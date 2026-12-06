@@ -32,7 +32,7 @@ def part_b(data: Data) -> str:
     g = nx.Graph((a, b) for a, bs in data.items() for b in bs)
     light, targets = (2026, TARGETS) if 2026 in g else (7, EXAMPLE_TARGETS)
 
-    # 2 wires = 1 corner = unique location = origin point
+    # get wire along edge
     a, *rest = (n for n, k in g.degree if k == 2)
     dA = nx.single_source_shortest_path_length(g, a)
     b = min(rest, key=dA.__getitem__)
