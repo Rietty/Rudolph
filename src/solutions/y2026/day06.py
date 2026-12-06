@@ -1,4 +1,5 @@
 import networkx as nx
+import numpy as np
 
 from library.geometry import Point
 from library.parse import lines_of, uints
@@ -10,18 +11,6 @@ TARGETS = {1: Point.of(47, 30), 2: Point.of(29, 59), 3: Point.of(56, 35)}
 EXAMPLE_TARGETS = {1: Point.of(11, 20), 2: Point.of(10, 22), 3: Point.of(12, 20)}
 
 
-TRANSFORMS = [
-    lambda p: Point.of(p[0], p[1]),
-    lambda p: Point.of(-p[1], p[0]),
-    lambda p: Point.of(-p[0], -p[1]),
-    lambda p: Point.of(p[1], -p[0]),
-    lambda p: Point.of(p[0], -p[1]),
-    lambda p: Point.of(p[1], p[0]),
-    lambda p: Point.of(-p[0], p[1]),
-    lambda p: Point.of(-p[1], -p[0]),
-]
-
-
 @benchmark
 def part_a(data: Data) -> int:
     return nx.center(nx.Graph((a, b) for a, bs in data.items() for b in bs))[0]
@@ -30,28 +19,16 @@ def part_a(data: Data) -> int:
 @benchmark
 def part_b(data: Data) -> str:
     g = nx.Graph((a, b) for a, bs in data.items() for b in bs)
-    light, targets = (2026, TARGETS) if 2026 in g else (7, EXAMPLE_TARGETS)
+    light, t = (2026, TARGETS) if 2026 in g else (7, EXAMPLE_TARGETS)
 
-    # get wire along edge
-    a, *rest = (n for n, k in g.degree if k == 2)
-    dA = nx.single_source_shortest_path_length(g, a)
-    b = min(rest, key=dA.__getitem__)
-    dB = nx.single_source_shortest_path_length(g, b)
+    dists = [nx.single_source_shortest_path_length(g, c) for c, k in g.degree if k == 2]
+    D = np.array([[d[k] for k in (1, 2, 3, light)] for d in dists])
+    D -= D[:, :1]
 
-    # light # -> coordinates
-    def local(n: int) -> Point:
-        x = (dA[n] - dB[n] + dA[b]) // 2
-        return Point.of(x, dA[n] - x)
+    T = np.array([t[k] for k in (1, 2, 3)])
+    c = np.linalg.lstsq(D[:, 1:3], D[:, 3], rcond=None)[0]
 
-    # shift + transform grid onto coordinates, check if lights match
-    for f in TRANSFORMS:
-        placed = {k: f(local(k)) for k in targets}
-        shift = targets[1] - placed[1]
-        if all(placed[k] + shift == t for k, t in targets.items()):
-            x, y = f(local(light)) + shift
-            return f"{int(x)},{int(y)}"
-
-    return "Invalid Answer!"
+    return ",".join(map(str, np.rint(T[0] + c @ (T[1:] - T[0])).astype(int)))
 
 
 @benchmark
