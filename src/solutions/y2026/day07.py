@@ -39,8 +39,8 @@ def part_b(data: Data) -> str:
         g.add_edges_from((n, v) for v in r[1:] if isinstance(v, str))
 
     names = list(nx.node_connected_component(g, "X"))
-    idx = {n: i for i, n in enumerate(names)}
-    rules = [(n, r) for n, r in data if n in idx]
+    index = {n: i for i, n in enumerate(names)}
+    rules = [(n, r) for n, r in data if n in index]
 
     A = np.zeros((len(rules), len(names)))
     b = np.zeros((len(rules), 2))
@@ -48,16 +48,16 @@ def part_b(data: Data) -> str:
     for row, (n, rule) in enumerate(rules):
         match rule:
             case "at", x, y:
-                A[row, idx[n]], b[row] = 1, (x, y)
+                A[row, index[n]], b[row] = 1, (x, y)
             case "from", s, x, y:
-                A[row, idx[n]], A[row, idx[s]], b[row] = 1, -1, (x, y)
+                A[row, index[n]], A[row, index[s]], b[row] = 1, -1, (x, y)
             case _, p, q:
-                A[row, idx[n]] = 2
-                A[row, idx[p]] -= 1
-                A[row, idx[q]] -= 1
+                A[row, index[n]] = 2
+                A[row, index[p]] -= 1
+                A[row, index[q]] -= 1
 
     solution = np.linalg.lstsq(A, b, rcond=None)[0]
-    return "{},{}".format(*np.rint(solution[idx["X"]]).astype(int))
+    return "{},{}".format(*np.rint(solution[index["X"]]).astype(int))
 
 
 @benchmark
