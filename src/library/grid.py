@@ -553,6 +553,14 @@ class Grid[T]:
                     queue.append((nr, nc))
         return dist
 
+    def bfs(
+        self,
+        start: Pos,
+        passable: Callable[[T], bool],
+        diagonals: bool = False,
+    ) -> dict[Pos, int]:
+        return self.distances(start=start, passable=passable, diagonals=diagonals)
+
     def dijkstra(
         self,
         start: Pos,
