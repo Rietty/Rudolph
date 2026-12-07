@@ -1,10 +1,8 @@
-from functools import cache
 from typing import Literal
 
 import networkx as nx
 import numpy as np
 
-from library.geometry import Point
 from library.parse import ints, lines
 from utils.decorators import benchmark
 
@@ -16,29 +14,13 @@ type Rule = (
 type Data = list[tuple[str, Rule]]
 
 
-@benchmark
-def part_a(data: Data) -> str:
-    @cache
-    def pos(n):
-        match dict(data)[n]:
-            case "at", x, y:
-                return Point.of(x, y)
-            case "from", s, x, y:
-                return pos(s) + Point.of(x, y)
-            case _, a, b:
-                return (pos(a) + pos(b)) // 2
-
-    return ",".join(map(str, pos("SHOVEL")))
-
-
-@benchmark
-def part_b(data: Data) -> str:
+def linsolve(data: Data, target: str) -> str:
     g = nx.Graph()
 
     for n, r in data:
         g.add_edges_from((n, v) for v in r[1:] if isinstance(v, str))
 
-    names = list(nx.node_connected_component(g, "X"))
+    names = list(nx.node_connected_component(g, target))
     index = {n: i for i, n in enumerate(names)}
     rules = [(n, r) for n, r in data if n in index]
 
@@ -57,7 +39,17 @@ def part_b(data: Data) -> str:
                 A[row, index[q]] -= 1
 
     solution = np.linalg.lstsq(A, b, rcond=None)[0]
-    return "{},{}".format(*np.rint(solution[index["X"]]).astype(int))
+    return "{},{}".format(*np.rint(solution[index[target]]).astype(int))
+
+
+@benchmark
+def part_a(data: Data) -> str:
+    return linsolve(data, "SHOVEL")
+
+
+@benchmark
+def part_b(data: Data) -> str:
+    return linsolve(data, "X")
 
 
 @benchmark
