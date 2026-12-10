@@ -7,6 +7,7 @@ from math import gcd, inf
 from operator import add
 from typing import Self, cast
 
+from library.algorithms import astar
 from library.constants import Cardinals, Ordinals
 
 type Pos = tuple[int, int]
@@ -559,6 +560,7 @@ class Grid[T]:
         passable: Callable[[T], bool],
         diagonals: bool = False,
     ) -> dict[Pos, int]:
+        """Breadth-first step distances from a start cell to everything reachable."""
         return self.distances(start=start, passable=passable, diagonals=diagonals)
 
     def dijkstra(
@@ -608,6 +610,36 @@ class Grid[T]:
                     prev[nxt] = pos
                     heappush(heap, (nd, nxt))
         return None
+
+    def astar(
+        self,
+        start: Pos,
+        end: Pos,
+        cost: Callable[[T], int | None] = lambda v: 1,
+        heuristic: Callable[[Pos, Pos], int] = manhattan,
+        diagonals: bool = False,
+    ) -> int | None:
+        """A* shortest path cost from start to end.
+
+        cost: maps the value of a cell being stepped onto to its step cost,
+            or None if the cell is impassable (e.g. lambda v: None if v == "#" else 1).
+        heuristic: lower bound on the remaining cost from a cell to end; must never
+            overestimate or the result may not be optimal. Defaults to Manhattan
+            distance, which is only valid for 4-way movement with costs >= 1.
+        diagonals: also allow the 4 diagonal neighbours (use a different heuristic).
+
+        Returns the total cost, or None if end is unreachable.
+        """
+        return astar(
+            start,
+            lambda p: p == end,
+            lambda p: (
+                (q, c)
+                for q in self.get_neighbours(*p, diagonals)
+                if (c := cost(self[q[0]][q[1]])) is not None
+            ),
+            lambda p: heuristic(p, end),
+        )
 
     def prefix_sums(self, key: Callable[[T], int] | None = None) -> list[list[int]]:
         """Build a summed-area table for numeric grids.

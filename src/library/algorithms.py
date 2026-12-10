@@ -1,5 +1,6 @@
 from collections.abc import Callable, Hashable, Iterable, Iterator, Sequence
-from itertools import accumulate, product, repeat
+from heapq import heappop, heappush
+from itertools import accumulate, count, product, repeat
 
 import numpy as np
 
@@ -87,3 +88,36 @@ def orientations(points: Iterable[tuple[int, int]]) -> Iterator[list[tuple[int, 
     pts = list(points)
     for sx, sy, swap in product((1, -1), (1, -1), (False, True)):
         yield [(sx * (y if swap else x), sy * (x if swap else y)) for x, y in pts]
+
+
+def astar[S: Hashable](
+    start: S,
+    is_goal: Callable[[S], bool],
+    neighbours: Callable[[S], Iterable[tuple[S, int]]],
+    heuristic: Callable[[S], int] = lambda s: 0,
+) -> int | None:
+    """Generic A* search over any hashable state space.
+
+    start: the initial state.
+    is_goal: returns True for a state that satisfies the goal.
+    neighbours: yields (next_state, step_cost) pairs for a state. Costs must be >= 0.
+    heuristic: lower bound on the remaining cost from a state to a goal; must never
+        overestimate or the result may not be optimal. The default of 0 makes this
+        plain Dijkstra.
+
+    Returns the minimum total cost to reach a goal state, or None if none is reachable.
+    """
+    tie = count()
+    best = {start: 0}
+    heap = [(heuristic(start), 0, next(tie), start)]
+    while heap:
+        _, d, _, s = heappop(heap)
+        if is_goal(s):
+            return d
+        if d > best[s]:
+            continue
+        for t, c in neighbours(s):
+            if d + c < best.get(t, 10**9):
+                best[t] = d + c
+                heappush(heap, (d + c + heuristic(t), d + c, next(tie), t))
+    return None
