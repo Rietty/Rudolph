@@ -1,6 +1,9 @@
 from collections import defaultdict
 
+from library.parse import char_grid
 from utils.decorators import benchmark
+
+type Data = list[list[str]]
 
 type Coordinates = tuple[int, int]
 type Region = list[Coordinates]
@@ -78,7 +81,7 @@ def get_regions(data: list[list[str]]) -> dict[str, Regions]:
 
 
 @benchmark
-def part_a(data: list[list[str]]) -> int:
+def part_a(data: Data) -> int:
     regions = get_regions(data)
     return sum(
         get_perimeter(r) * get_area(r) for rlist in regions.values() for r in rlist
@@ -86,7 +89,7 @@ def part_a(data: list[list[str]]) -> int:
 
 
 @benchmark
-def part_b(data: list[list[str]]) -> int:
+def part_b(data: Data) -> int:
     regions = get_regions(data)
     return sum(
         get_corners(r) * get_area(r) for rlist in regions.values() for r in rlist
@@ -94,8 +97,8 @@ def part_b(data: list[list[str]]) -> int:
 
 
 @benchmark
-def parse(data: str) -> list[list[str]]:
-    return [list(row) for row in data.splitlines()]
+def parse(data: str) -> Data:
+    return char_grid(data).grid
 
 
 test_data_a = """AAAA

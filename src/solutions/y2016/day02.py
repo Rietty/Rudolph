@@ -1,4 +1,7 @@
+from library.parse import lines
 from utils.decorators import benchmark
+
+type Data = list[str]
 
 KEYPAD_ONE = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
 
@@ -12,7 +15,7 @@ KEYPAD_TWO = [
 
 
 @benchmark
-def part_a(data: list[str]) -> str:
+def part_a(data: Data) -> str:
     x: int = 1
     y: int = 1
     res = ""
@@ -34,7 +37,7 @@ def part_a(data: list[str]) -> str:
 
 
 @benchmark
-def part_b(data: list[str]) -> str:
+def part_b(data: Data) -> str:
     x: int = 0
     y: int = 2
     res = ""
@@ -53,8 +56,8 @@ def part_b(data: list[str]) -> str:
 
 
 @benchmark
-def parse(data: str) -> list[str]:
-    return data.splitlines()
+def parse(data: str) -> Data:
+    return lines(data)
 
 
 test_data_a = """ULL

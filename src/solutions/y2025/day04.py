@@ -1,11 +1,14 @@
 from collections import Counter
 
 from library.grid import Grid
+from library.parse import char_grid
 from utils.decorators import benchmark
+
+type Data = Grid[str]
 
 
 @benchmark
-def part_a(data: Grid[str]) -> int:
+def part_a(data: Data) -> int:
     n = data.width
     m = data.height
     sum = 0
@@ -20,7 +23,7 @@ def part_a(data: Grid[str]) -> int:
 
 
 @benchmark
-def part_b(data: Grid[str]) -> int:
+def part_b(data: Data) -> int:
     n = data.width
     m = data.height
     total_sum = 0
@@ -50,8 +53,8 @@ def part_b(data: Grid[str]) -> int:
 
 
 @benchmark
-def parse(data: str) -> Grid[str]:
-    return Grid([list(c) for c in data.splitlines()])
+def parse(data: str) -> Data:
+    return char_grid(data)
 
 
 test_data_a = """..@@.@@@@.

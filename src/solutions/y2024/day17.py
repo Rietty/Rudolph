@@ -1,7 +1,10 @@
 import math
 from enum import Enum
 
+from library.parse import ints, paragraphs
 from utils.decorators import benchmark
+
+type Data = tuple[list[int], list[int]]
 
 
 class Instruction(Enum):
@@ -71,13 +74,13 @@ def compute(registers: list[int], program: list[int]) -> list[int]:
 
 
 @benchmark
-def part_a(data: tuple[list[int], list[int]]) -> str:
+def part_a(data: Data) -> str:
     registers, program = data
     return ",".join(map(str, compute(registers, program)))
 
 
 @benchmark
-def part_b(data: tuple[list[int], list[int]]) -> int:
+def part_b(data: Data) -> int:
     _, program = data
     current = 0
 
@@ -93,16 +96,9 @@ def part_b(data: tuple[list[int], list[int]]) -> int:
 
 
 @benchmark
-def parse(data: str) -> tuple[list[int], list[int]]:
-    registers_str, program_str = data.split("\n\n")
-    registers = [
-        int(num)
-        for line in registers_str.splitlines()
-        for num in line.split(":")
-        if num.strip().isdigit()
-    ]
-    program = list(map(int, program_str.split(":")[1].split(",")))
-    return registers, program
+def parse(data: str) -> Data:
+    registers, program = paragraphs(data)
+    return ints(registers), ints(program)
 
 
 test_data_a = """Register A: 729

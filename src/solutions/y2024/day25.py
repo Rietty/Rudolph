@@ -2,7 +2,10 @@ from enum import Enum
 from typing import Any
 
 from library.grid import Grid
+from library.parse import blocks_of, char_grid
 from utils.decorators import benchmark
+
+type Data = list[Grid[str]]
 
 
 class Schematic(Enum):
@@ -27,7 +30,7 @@ def get_scores(columns: list[str]) -> list[int]:
 
 
 @benchmark
-def part_a(data: list[Grid[str]]) -> int:
+def part_a(data: Data) -> int:
     keys = [d for d in data if key_or_lock(d) == Schematic.Key]
     locks = [d for d in data if key_or_lock(d) == Schematic.Lock]
 
@@ -45,15 +48,13 @@ def part_a(data: list[Grid[str]]) -> int:
 
 
 @benchmark
-def part_b(data: list[Grid[str]]) -> int:
+def part_b(data: Data) -> int:
     return 0  # Ta-da! No part B!
 
 
 @benchmark
-def parse(data: str) -> list[Grid[str]]:
-    return [
-        Grid([list(line) for line in grid.splitlines()]) for grid in data.split("\n\n")
-    ]
+def parse(data: str) -> Data:
+    return blocks_of(char_grid)(data)
 
 
 test_data_a = """#####

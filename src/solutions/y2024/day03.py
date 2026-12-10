@@ -2,15 +2,17 @@ import re
 
 from utils.decorators import benchmark
 
+type Data = str
+
 
 @benchmark
-def part_a(data: str) -> int:
+def part_a(data: Data) -> int:
     regex = re.compile(r"mul\((\d{1,3}),(\d{1,3})\)")
     return sum([int(x) * int(y) for x, y in regex.findall(data)])
 
 
 @benchmark
-def part_b(data: str) -> int:
+def part_b(data: Data) -> int:
     mul = re.compile(r"mul\((\d+),(\d+)\)")
     control = re.compile(r"do\(\)|don't\(\)")
 
@@ -34,7 +36,7 @@ def part_b(data: str) -> int:
 
 
 @benchmark
-def parse(data: str) -> str:
+def parse(data: str) -> Data:
     return data
 
 

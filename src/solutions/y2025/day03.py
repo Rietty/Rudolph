@@ -1,4 +1,7 @@
+from library.parse import int_lines
 from utils.decorators import benchmark
+
+type Data = list[int]
 
 
 def max_joltage(input: int, n: int) -> int:
@@ -19,18 +22,18 @@ def max_joltage(input: int, n: int) -> int:
 
 
 @benchmark
-def part_a(data: list[int]) -> int:
+def part_a(data: Data) -> int:
     return sum([max_joltage(n, 2) for n in data])
 
 
 @benchmark
-def part_b(data: list[int]) -> int:
+def part_b(data: Data) -> int:
     return sum([max_joltage(n, 12) for n in data])
 
 
 @benchmark
-def parse(data: str) -> list[int]:
-    return [int(num) for num in data.splitlines()]
+def parse(data: str) -> Data:
+    return int_lines(data)
 
 
 test_data_a = """987654321111111

@@ -1,21 +1,24 @@
 from collections import Counter
 
+from library.parse import lines
 from utils.decorators import benchmark
+
+type Data = list[str]
 
 
 @benchmark
-def part_a(data: list[str]) -> str:
+def part_a(data: Data) -> str:
     return "".join(Counter(col).most_common(1)[0][0] for col in data)
 
 
 @benchmark
-def part_b(data: list[str]) -> str:
+def part_b(data: Data) -> str:
     return "".join(Counter(col).most_common()[-1][0] for col in data)
 
 
 @benchmark
-def parse(data: str) -> list[str]:
-    return ["".join(col) for col in zip(*data.splitlines())]
+def parse(data: str) -> Data:
+    return ["".join(col) for col in zip(*lines(data))]
 
 
 test_data_a = """eedadn

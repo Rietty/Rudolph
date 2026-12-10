@@ -1,7 +1,11 @@
+from collections.abc import Iterator
 from itertools import chain, combinations
-from typing import Any, Iterator
+from typing import Any
 
+from library.parse import key_values
 from utils.decorators import benchmark
+
+type Data = dict[str, int]
 
 ITEM_SHOP = {
     "weapons": [
@@ -70,7 +74,7 @@ def does_player_win(boss: dict[str, int], player: dict[str, int]) -> bool:
 
 
 @benchmark
-def part_a(data: dict[str, int]) -> int:
+def part_a(data: Data) -> int:
     min_cost: int = 10000
     for stats in generate_loadouts(ITEM_SHOP):
         if does_player_win(data.copy(), stats):
@@ -79,7 +83,7 @@ def part_a(data: dict[str, int]) -> int:
 
 
 @benchmark
-def part_b(data: dict[str, int]) -> int:
+def part_b(data: Data) -> int:
     max_cost: int = -10000
     for stats in generate_loadouts(ITEM_SHOP):
         if not does_player_win(data.copy(), stats):
@@ -88,12 +92,8 @@ def part_b(data: dict[str, int]) -> int:
 
 
 @benchmark
-def parse(data: str) -> dict[str, int]:
-    boss: dict[str, int] = {}
-    for line in data.splitlines():
-        info = line.strip().split(":")
-        boss[info[0].lower()] = int(info[1])
-    return boss
+def parse(data: str) -> Data:
+    return key_values(": ", str.lower, int)(data)
 
 
 test_data_a = """Hit Points: 12

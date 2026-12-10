@@ -1,6 +1,9 @@
 from dataclasses import dataclass
 
+from library.parse import ints, lines
 from utils.decorators import benchmark
+
+type Data = list[Instruction]
 
 
 @dataclass
@@ -13,7 +16,7 @@ class Instruction:
 
 
 @benchmark
-def part_a(data: list[Instruction]) -> int:
+def part_a(data: Data) -> int:
     grid: list[list[int]] = [[0] * 1000 for _ in range(1000)]
     for d in data:
         n = d.x2 - d.x1 + 1
@@ -33,7 +36,7 @@ def part_a(data: list[Instruction]) -> int:
 
 
 @benchmark
-def part_b(data: list[Instruction]) -> int:
+def part_b(data: Data) -> int:
     grid: list[list[int]] = [[0] * 1000 for _ in range(1000)]
     for d in data:
         s = slice(d.x1, d.x2 + 1)
@@ -50,12 +53,11 @@ def part_b(data: list[Instruction]) -> int:
 
 
 @benchmark
-def parse(data: str) -> list[Instruction]:
+def parse(data: str) -> Data:
     out = []
-    for line in data.splitlines():
-        op, a, _, b = line.replace("turn ", "").split()
-        x1, y1 = map(int, a.split(","))
-        x2, y2 = map(int, b.split(","))
+    for line in lines(data):
+        op = line.removeprefix("turn ").split()[0]
+        x1, y1, x2, y2 = ints(line)
         out.append(Instruction(op, x1, y1, x2, y2))
     return out
 

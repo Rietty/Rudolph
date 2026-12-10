@@ -1,6 +1,9 @@
 from dataclasses import dataclass
 
+from library.parse import lines
 from utils.decorators import benchmark
+
+type Data = list[Instruction]
 
 
 @dataclass
@@ -35,7 +38,7 @@ def process_instruction(instruction: Instruction, a: Register, b: Register) -> i
 
 
 @benchmark
-def part_a(data: list[Instruction]) -> float:
+def part_a(data: Data) -> float:
     index: int = 0
     a: Register = Register("a", 0)
     b: Register = Register("b", 0)
@@ -45,7 +48,7 @@ def part_a(data: list[Instruction]) -> float:
 
 
 @benchmark
-def part_b(data: list[Instruction]) -> float:
+def part_b(data: Data) -> float:
     index: int = 0
     a: Register = Register("a", 1)
     b: Register = Register("b", 0)
@@ -55,27 +58,17 @@ def part_b(data: list[Instruction]) -> float:
 
 
 @benchmark
-def parse(data: str) -> list[Instruction]:
+def parse(data: str) -> Data:
     instructions: list[Instruction] = []
-    for line in data.splitlines():
-        values = line.split()
-        match values[0]:
-            case "hlf":
-                instructions.append(Instruction("hlf", values[1]))
-            case "tpl":
-                instructions.append(Instruction("tpl", values[1]))
-            case "inc":
-                instructions.append(Instruction("inc", values[1]))
+    for line in lines(data):
+        op, *args = line.replace(",", "").split()
+        match op:
             case "jmp":
-                instructions.append(Instruction("jmp", "", int(values[1])))
-            case "jie":
-                instructions.append(
-                    Instruction("jie", values[1].strip(","), int(values[2]))
-                )
-            case "jio":
-                instructions.append(
-                    Instruction("jio", values[1].strip(","), int(values[2]))
-                )
+                instructions.append(Instruction(op, "", int(args[0])))
+            case "jie" | "jio":
+                instructions.append(Instruction(op, args[0], int(args[1])))
+            case _:
+                instructions.append(Instruction(op, args[0]))
     return instructions
 
 

@@ -2,7 +2,10 @@ from functools import lru_cache
 
 import networkx as nx
 
+from library.parse import lines_of, pair, words
 from utils.decorators import benchmark
+
+type Data = nx.DiGraph[str]
 
 
 @lru_cache(maxsize=None)
@@ -25,23 +28,21 @@ def dfs(
 
 
 @benchmark
-def part_a(data: nx.DiGraph[str]) -> int:
+def part_a(data: Data) -> int:
     return sum(1 for _ in nx.all_simple_paths(data, source="you", target="out"))
 
 
 @benchmark
-def part_b(data: nx.DiGraph[str]) -> int:
+def part_b(data: Data) -> int:
     return dfs(data, "svr", "out", "dac", "fft")[3]
 
 
 @benchmark
-def parse(data: str) -> nx.DiGraph[str]:
+def parse(data: str) -> Data:
     G: nx.DiGraph[str] = nx.DiGraph()
-    for line in data.strip().splitlines():
-        node, rest = line.split(":")
-        node = node.strip()
-        for neighbor in rest.split():
-            G.add_edge(node, neighbor)
+    for node, rest in lines_of(pair(":"))(data):
+        for neighbor in words(rest):
+            G.add_edge(node.strip(), neighbor)
 
     return G
 

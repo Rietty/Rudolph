@@ -1,7 +1,10 @@
 import random
 from collections import defaultdict
 
+from library.parse import lines_of, pair, paragraphs
 from utils.decorators import benchmark
+
+type Data = tuple[dict[str, list[str]], str]
 
 
 def all_replacements(molecule: str, mapping: dict[str, list[str]]) -> set[str]:
@@ -41,25 +44,24 @@ def fewest_steps(target: str, mapping: dict[str, list[str]]) -> int:
 
 
 @benchmark
-def part_a(data: tuple[dict[str, list[str]], str]) -> int:
+def part_a(data: Data) -> int:
     mapping, target = data
     return len(all_replacements(target, mapping))
 
 
 @benchmark
-def part_b(data: tuple[dict[str, list[str]], str]) -> int:
+def part_b(data: Data) -> int:
     mapping, target = data
     return fewest_steps(target, mapping)
 
 
 @benchmark
-def parse(data: str) -> tuple[dict[str, list[str]], str]:
-    rules, target = data.strip().split("\n\n")
+def parse(data: str) -> Data:
+    rules, target = paragraphs(data)
     mapping: defaultdict[str, list[str]] = defaultdict(list)
-    for line in rules.splitlines():
-        src, dst = line.split(" => ")
+    for src, dst in lines_of(pair(" => "))(rules):
         mapping[src].append(dst)
-    return mapping, target
+    return mapping, target.strip()
 
 
 test_data_a = """H => HO

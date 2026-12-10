@@ -1,7 +1,10 @@
 from collections import deque
 from enum import Enum
 
+from library.parse import key_values, lines_of, paragraphs, words
 from utils.decorators import benchmark
+
+type Data = tuple[dict[str, int], deque[tuple[str, str, str, str]]]
 
 
 class Operation(Enum):
@@ -11,7 +14,7 @@ class Operation(Enum):
 
 
 @benchmark
-def part_a(data: tuple[dict[str, int], deque[tuple[str, str, str, str]]]) -> int:
+def part_a(data: Data) -> int:
     wires, gates = data
 
     while gates:
@@ -50,24 +53,17 @@ def part_a(data: tuple[dict[str, int], deque[tuple[str, str, str, str]]]) -> int
 
 
 @benchmark
-def part_b(data: tuple[dict[str, int], deque[tuple[str, str, str, str]]]) -> int:
+def part_b(data: Data) -> int:
     return 0
 
 
 @benchmark
-def parse(data: str) -> tuple[dict[str, int], deque[tuple[str, str, str, str]]]:
-    wires, gates = data.split("\n\n")
-    processed_wires: dict[str, int] = {}
-    processed_gates: deque[tuple[str, str, str, str]] = deque()
-
-    for wire in wires.splitlines():
-        wire_name, wire_value = wire.split(": ")
-        processed_wires[wire_name] = int(wire_value)
-
-    for gate in gates.splitlines():
-        w1, op, w2, _, w3 = gate.split()
-        processed_gates.append((w1, op, w2, w3))
-
+def parse(data: str) -> Data:
+    wires, gates = paragraphs(data)
+    processed_wires = key_values(": ", str, int)(wires)
+    processed_gates: deque[tuple[str, str, str, str]] = deque(
+        (w1, op, w2, w3) for w1, op, w2, _, w3 in lines_of(words)(gates)
+    )
     return processed_wires, processed_gates
 
 

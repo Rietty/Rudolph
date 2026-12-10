@@ -2,7 +2,10 @@ import typing
 
 import networkx as netx
 
+from library.parse import int_rows
 from utils.decorators import benchmark
+
+type Data = list[tuple[int, int]]
 
 DIRECTIONS = [(0, 1), (1, 0), (0, -1), (-1, 0)]
 
@@ -12,7 +15,7 @@ MY: typing.Final[int] = 70
 
 
 @benchmark
-def part_a(data: list[tuple[int, int]]) -> float:
+def part_a(data: Data) -> float:
     graph: netx.Graph[tuple[int, int]] = netx.Graph()
 
     for x in range(MX + 1):
@@ -29,7 +32,7 @@ def part_a(data: list[tuple[int, int]]) -> float:
 
 
 @benchmark
-def part_b(data: list[tuple[int, int]]) -> str:
+def part_b(data: Data) -> str:
     byte = 0
     graph: netx.Graph[tuple[int, int]] = netx.Graph()
 
@@ -45,17 +48,15 @@ def part_b(data: list[tuple[int, int]]) -> str:
         graph.remove_node(data[byte])
         try:
             netx.shortest_path_length(graph, (0, 0), (MX, MY))
-        except Exception:
+        except ValueError:
             return ",".join(map(str, data[byte]))
         finally:
             byte += 1
 
 
 @benchmark
-def parse(data: str) -> list[tuple[int, int]]:
-    return [
-        (int(x), int(y)) for x, y in (line.split(",") for line in data.splitlines())
-    ]
+def parse(data: str) -> Data:
+    return [(x, y) for x, y in int_rows(data)]
 
 
 test_data_a = """5,4

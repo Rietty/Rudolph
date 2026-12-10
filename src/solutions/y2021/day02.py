@@ -1,6 +1,9 @@
 from dataclasses import dataclass
 
+from library.parse import lines_of, pair
 from utils.decorators import benchmark
+
+type Data = list[Command]
 
 
 @dataclass
@@ -10,7 +13,7 @@ class Command:
 
 
 @benchmark
-def part_a(data: list[Command]) -> int:
+def part_a(data: Data) -> int:
     horizontal = 0
     depth = 0
     for command in data:
@@ -24,7 +27,7 @@ def part_a(data: list[Command]) -> int:
 
 
 @benchmark
-def part_b(data: list[Command]) -> int:
+def part_b(data: Data) -> int:
     horizontal = 0
     depth = 0
     aim = 0
@@ -40,13 +43,8 @@ def part_b(data: list[Command]) -> int:
 
 
 @benchmark
-def parse(data: str) -> list[Command]:
-    return list(
-        map(
-            lambda x: Command(x.split()[0], int(x.split()[1])),
-            data.strip().splitlines(),
-        )
-    )
+def parse(data: str) -> Data:
+    return [Command(d, n) for d, n in lines_of(pair(" ", str, int))(data)]
 
 
 test_data_a = """forward 5

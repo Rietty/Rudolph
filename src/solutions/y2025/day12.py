@@ -1,6 +1,9 @@
 from typing import TypedDict
 
+from library.parse import int_rows, ints, paragraphs
 from utils.decorators import benchmark
+
+type Data = Puzzle
 
 
 class Region(TypedDict):
@@ -13,7 +16,7 @@ type Puzzle = tuple[dict[int, int], list[Region]]
 
 
 @benchmark
-def part_a(data: Puzzle) -> int:
+def part_a(data: Data) -> int:
     shape_tiles, regions = data
     total_fit = 0
 
@@ -28,39 +31,19 @@ def part_a(data: Puzzle) -> int:
 
 
 @benchmark
-def part_b(data: Puzzle) -> int:
+def part_b(data: Data) -> int:
     return 1
 
 
 @benchmark
-def parse(data: str) -> Puzzle:
-    lines = [line.rstrip() for line in data.splitlines() if line.strip()]
-    counts: dict[int, int] = {}
-    regions: list[Region] = []
-
-    current_shape: int | None = None
-    shape_rows: list[str] = []
-
-    for ln in lines:
-        if ln.endswith(":") and "x" not in ln:
-            if current_shape is not None:
-                counts[current_shape] = sum(
-                    sum(1 for c in row if c == "#") for row in shape_rows
-                )
-            current_shape = int(ln[:-1])
-            shape_rows = []
-        elif "x" in ln and ":" in ln:
-            size, cs = ln.split(":")
-            R, C = map(int, size.split("x"))
-            regions.append({"R": R, "C": C, "c": [int(v) for v in cs.split()]})
-        else:
-            shape_rows.append(ln)
-
-    if current_shape is not None:
-        counts[current_shape] = sum(
-            sum(1 for c in row if c == "#") for row in shape_rows
-        )
-
+def parse(data: str) -> Data:
+    # Every block but the last is a shape "<id>:" followed by its rows; the last
+    # block lists the regions as "<R>x<C>: <count> <count> ...".
+    *shapes, region_block = paragraphs(data)
+    counts = {ints(shape)[0]: shape.count("#") for shape in shapes}
+    regions: list[Region] = [
+        {"R": R, "C": C, "c": cs} for R, C, *cs in int_rows(region_block)
+    ]
     return counts, regions
 
 

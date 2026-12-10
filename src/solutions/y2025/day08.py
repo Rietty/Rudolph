@@ -2,12 +2,15 @@ from heapq import nsmallest
 from itertools import combinations
 
 from library.geometry import Point, euclidean_distance
+from library.parse import int_rows
 from library.tree import DSU
 from utils.decorators import benchmark
 
+type Data = list[Point]
+
 
 @benchmark
-def part_a(data: list[Point]) -> int:
+def part_a(data: Data) -> int:
     max_unions = 1000 if len(data) > 20 else 10
 
     ds = [(euclidean_distance(a, b), a, b) for a, b in combinations(data, 2)]
@@ -24,7 +27,7 @@ def part_a(data: list[Point]) -> int:
 
 
 @benchmark
-def part_b(data: list[Point]) -> float | None:
+def part_b(data: Data) -> float | None:
     max_size = 1000 if len(data) > 20 else 10
 
     ds = [(euclidean_distance(a, b), a, b) for a, b in combinations(data, 2)]
@@ -41,10 +44,8 @@ def part_b(data: list[Point]) -> float | None:
 
 
 @benchmark
-def parse(data: str) -> list[Point]:
-    return [
-        Point(tuple(map(int, line.split(",")))) for line in data.splitlines() if line
-    ]
+def parse(data: str) -> Data:
+    return [Point.of(*row) for row in int_rows(data)]
 
 
 test_data_a = """162,817,812

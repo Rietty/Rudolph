@@ -1,10 +1,13 @@
+from library.parse import int_rows
 from utils.decorators import benchmark
+
+type Data = list[Present]
 
 type Present = tuple[int, int, int]
 
 
 @benchmark
-def part_a(data: list[Present]) -> int:
+def part_a(data: Data) -> int:
     return sum(
         6
         + 2 * (length * width + length * height + width * height)
@@ -14,7 +17,7 @@ def part_a(data: list[Present]) -> int:
 
 
 @benchmark
-def part_b(data: list[Present]) -> int:
+def part_b(data: Data) -> int:
     return sum(
         (length * width * height)
         + 2 * min(length + width, length + height, width + height)
@@ -23,12 +26,8 @@ def part_b(data: list[Present]) -> int:
 
 
 @benchmark
-def parse(data: str) -> list[Present]:
-    def to_present(line: str) -> Present:
-        length, width, height = map(int, line.split("x"))
-        return length, width, height
-
-    return [to_present(line) for line in data.splitlines() if line]
+def parse(data: str) -> Data:
+    return [(length, width, height) for length, width, height in int_rows(data)]
 
 
 test_data_a = """2x3x4

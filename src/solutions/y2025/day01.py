@@ -1,4 +1,7 @@
+from library.parse import lines
 from utils.decorators import benchmark
+
+type Data = list[tuple[str, int]]
 
 
 def rotate(current: int, rotation: int) -> int:
@@ -6,7 +9,7 @@ def rotate(current: int, rotation: int) -> int:
 
 
 @benchmark
-def part_a(data: list[tuple[str, int]]) -> int:
+def part_a(data: Data) -> int:
     dial = 50
     zeros = 0
     for d, n in data:
@@ -18,7 +21,7 @@ def part_a(data: list[tuple[str, int]]) -> int:
 
 
 @benchmark
-def part_b(data: list[tuple[str, int]]) -> int:
+def part_b(data: Data) -> int:
     dial = 50
     zeros = 0
     for d, n in data:
@@ -32,8 +35,8 @@ def part_b(data: list[tuple[str, int]]) -> int:
 
 
 @benchmark
-def parse(data: str) -> list[tuple[str, int]]:
-    return [(line[0], int(line[1:])) for line in data.splitlines() if line]
+def parse(data: str) -> Data:
+    return [(line[0], int(line[1:])) for line in lines(data)]
 
 
 test_data_a = """L68

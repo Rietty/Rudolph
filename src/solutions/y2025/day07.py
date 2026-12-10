@@ -1,4 +1,7 @@
+from library.parse import lines
 from utils.decorators import benchmark
+
+type Data = list[str]
 
 
 def emitter(data: list[str]) -> tuple[int, int]:
@@ -26,20 +29,20 @@ def emitter(data: list[str]) -> tuple[int, int]:
 
 
 @benchmark
-def part_a(data: list[str]) -> int:
+def part_a(data: Data) -> int:
     splits, _ = emitter(data)
     return splits
 
 
 @benchmark
-def part_b(data: list[str]) -> int:
+def part_b(data: Data) -> int:
     _, quantum = emitter(data)
     return quantum
 
 
 @benchmark
-def parse(data: str) -> list[str]:
-    return data.splitlines()
+def parse(data: str) -> Data:
+    return lines(data)
 
 
 test_data_a = """.......S.......

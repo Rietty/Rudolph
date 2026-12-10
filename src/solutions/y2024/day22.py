@@ -2,7 +2,10 @@ from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from typing import Final
 
+from library.parse import int_lines
 from utils.decorators import benchmark
+
+type Data = list[int]
 
 Iterations: Final[int] = 2000
 
@@ -52,7 +55,7 @@ def map_changes_to_prices(s: int) -> dict[tuple[int, int, int, int], int]:
 
 
 @benchmark
-def part_a(data: list[int]) -> int:
+def part_a(data: Data) -> int:
     ans = 0
     for s in data:
         for _ in range(Iterations):
@@ -62,7 +65,7 @@ def part_a(data: list[int]) -> int:
 
 
 @benchmark
-def part_b(data: list[int]) -> int:
+def part_b(data: Data) -> int:
     def compute_price_map(s: int) -> tuple[int, dict[tuple[int, int, int, int], int]]:
         return s, map_changes_to_prices(s)
 
@@ -79,8 +82,8 @@ def part_b(data: list[int]) -> int:
 
 
 @benchmark
-def parse(data: str) -> list[int]:
-    return list(map(int, data.splitlines()))
+def parse(data: str) -> Data:
+    return int_lines(data)
 
 
 test_data_a = """1

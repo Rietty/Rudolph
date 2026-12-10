@@ -1,6 +1,9 @@
 from dataclasses import dataclass
 
+from library.parse import ints, lines, pair
 from utils.decorators import benchmark
+
+type Data = list[Sue]
 
 
 @dataclass
@@ -42,32 +45,25 @@ def matches_with_restraints(sue: Sue, target: dict[str, int]) -> bool:
 
 
 @benchmark
-def part_a(data: list[Sue]) -> int:
+def part_a(data: Data) -> int:
     match = next((s for s in data if matches(s, TARGET)), None)
     return match.id if match is not None else 0
 
 
 @benchmark
-def part_b(data: list[Sue]) -> int:
+def part_b(data: Data) -> int:
     match = next((s for s in data if matches_with_restraints(s, TARGET)), None)
     return match.id if match is not None else 0
 
 
 @benchmark
-def parse(data: str) -> list[Sue]:
+def parse(data: str) -> Data:
+    attribute = pair(": ", str, int)
     sues: list[Sue] = []
-
-    for line in data.splitlines():
-        if not line.strip():
-            continue
-        header, _, rest = line.partition(":")
-        sue_id = int(header.split()[1])
-        attrs = {
-            key.strip(): int(val)
-            for key, val in (item.split(":") for item in rest.split(","))
-        }
-        sues.append(Sue(id=sue_id, properties=attrs))
-
+    for line in lines(data):
+        header, _, rest = line.partition(": ")
+        attrs = dict(map(attribute, rest.split(", ")))
+        sues.append(Sue(id=ints(header)[0], properties=attrs))
     return sues
 
 

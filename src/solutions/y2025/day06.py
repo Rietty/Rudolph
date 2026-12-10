@@ -1,7 +1,10 @@
 import operator as op
 from functools import reduce
 
+from library.parse import lines
 from utils.decorators import benchmark
+
+type Data = tuple[Worksheet, Worksheet]
 
 type Worksheet = list[list[str]]
 
@@ -12,20 +15,20 @@ def do_homework(worksheet: Worksheet) -> int:
 
 
 @benchmark
-def part_a(data: tuple[Worksheet, Worksheet]) -> int:
+def part_a(data: Data) -> int:
     fake, _ = data
     return do_homework(fake)
 
 
 @benchmark
-def part_b(data: tuple[Worksheet, Worksheet]) -> int:
+def part_b(data: Data) -> int:
     _, real = data
     return do_homework(real)
 
 
 @benchmark
-def parse(data: str) -> tuple[Worksheet, Worksheet]:
-    rows = data.splitlines()
+def parse(data: str) -> Data:
+    rows = lines(data)
     width = max(len(r) for r in rows)
     rows = [r.ljust(width) for r in rows]
 

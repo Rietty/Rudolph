@@ -1,6 +1,9 @@
 from library.constants import Cardinals
 from library.grid import Grid
+from library.parse import char_grid
 from utils.decorators import benchmark
+
+type Data = Grid[str]
 
 
 def traverse_route(
@@ -42,13 +45,13 @@ def traverse_route(
 
 
 @benchmark
-def part_a(data: Grid[str]) -> int:
+def part_a(data: Data) -> int:
     visited, _ = traverse_route(data)
     return len({pos for pos, _ in visited})
 
 
 @benchmark
-def part_b(data: Grid[str]) -> int:
+def part_b(data: Data) -> int:
     visited, _ = traverse_route(data)
     positions = {pos for pos, _ in visited}
     ans = 0
@@ -65,8 +68,8 @@ def part_b(data: Grid[str]) -> int:
 
 
 @benchmark
-def parse(data: str) -> Grid[str]:
-    return Grid([list(line) for line in data.splitlines()])
+def parse(data: str) -> Data:
+    return char_grid(data)
 
 
 test_data_a = """....#.....

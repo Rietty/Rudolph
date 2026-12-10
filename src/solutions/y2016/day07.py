@@ -1,7 +1,10 @@
 import re
 from dataclasses import dataclass
 
+from library.parse import lines
 from utils.decorators import benchmark
+
+type Data = list[IP]
 
 ABBA = re.compile(r"(.)(?!\1)(.)\2\1")
 ABA = re.compile(r"(?=((.)(?!\2)(.)\2))", re.DOTALL)
@@ -33,7 +36,7 @@ class IP:
 
 
 @benchmark
-def part_a(data: list[IP]) -> int:
+def part_a(data: Data) -> int:
     count: int = 0
     for line in data:
         is_valid: bool = True
@@ -46,7 +49,7 @@ def part_a(data: list[IP]) -> int:
 
 
 @benchmark
-def part_b(data: list[IP]) -> int:
+def part_b(data: Data) -> int:
     count: int = 0
     for line in data:
         for hn in line.hypernets:
@@ -57,9 +60,9 @@ def part_b(data: list[IP]) -> int:
 
 
 @benchmark
-def parse(data: str) -> list[IP]:
+def parse(data: str) -> Data:
     ips: list[IP] = []
-    for line in data.splitlines():
+    for line in lines(data):
         matches = re.findall(r"\[(.*?)\]", line)
         cleaned = re.sub(r"\[.*?\]", "-", line)
         ips.append(IP(line, cleaned, matches))

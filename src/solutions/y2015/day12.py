@@ -1,7 +1,10 @@
 import json
-from typing import Any, Iterator
+from collections.abc import Iterator
+from typing import Any
 
 from utils.decorators import benchmark
+
+type Data = Any
 
 
 def find_numbers(obj: Any, bad_value: str = "") -> Iterator[Any]:
@@ -20,17 +23,17 @@ def find_numbers(obj: Any, bad_value: str = "") -> Iterator[Any]:
 
 
 @benchmark
-def part_a(data: Any) -> int:
+def part_a(data: Data) -> int:
     return sum(find_numbers(data))
 
 
 @benchmark
-def part_b(data: Any) -> int:
+def part_b(data: Data) -> int:
     return sum(find_numbers(data, "red"))
 
 
 @benchmark
-def parse(data: str) -> Any:
+def parse(data: str) -> Data:
     return json.loads(data)
 
 

@@ -1,4 +1,7 @@
+from library.parse import lines, paragraphs, split_by
 from utils.decorators import benchmark
+
+type Data = tuple[list[str], list[str]]
 
 
 def count_designs(target: str, patterns: list[str]) -> int:
@@ -24,23 +27,21 @@ def count_designs(target: str, patterns: list[str]) -> int:
 
 
 @benchmark
-def part_a(data: tuple[list[str], list[str]]) -> int:
+def part_a(data: Data) -> int:
     targets, patterns = data
     return sum(count_designs(t, patterns) > 0 for t in targets)
 
 
 @benchmark
-def part_b(data: tuple[list[str], list[str]]) -> int:
+def part_b(data: Data) -> int:
     targets, patterns = data
     return sum(count_designs(t, patterns) for t in targets)
 
 
 @benchmark
-def parse(data: str) -> tuple[list[str], list[str]]:
-    towels, targets = data.split("\n\n")
-    processed_towels = [towel.strip() for towel in towels.split(",")]
-    processed_targets = [target.strip() for target in targets.splitlines()]
-    return processed_targets, processed_towels
+def parse(data: str) -> Data:
+    towels, targets = paragraphs(data)
+    return lines(targets), split_by(",", str.strip)(towels)
 
 
 test_data_a = """r, wr, b, g, bwu, rb, gb, br

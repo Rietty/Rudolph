@@ -2,6 +2,8 @@ import hashlib
 
 from utils.decorators import benchmark
 
+type Data = str
+
 
 def find_adventcoin(secret_key: str, zeroes: int) -> int:
     prefix = "0" * zeroes
@@ -14,17 +16,17 @@ def find_adventcoin(secret_key: str, zeroes: int) -> int:
 
 
 @benchmark
-def part_a(data: str) -> int:
+def part_a(data: Data) -> int:
     return find_adventcoin(data, 5)
 
 
 @benchmark
-def part_b(data: str) -> int:
+def part_b(data: Data) -> int:
     return find_adventcoin(data, 6)
 
 
 @benchmark
-def parse(data: str) -> str:
+def parse(data: str) -> Data:
     return data
 
 

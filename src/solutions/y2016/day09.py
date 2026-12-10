@@ -3,6 +3,8 @@ from collections import deque
 
 from utils.decorators import benchmark
 
+type Data = deque[str]
+
 TOKEN_RE = re.compile(r"\(\d+[xX]\d+\)|\S")
 MARKER_RE = re.compile(r"\((\d+)[xX](\d+)\)")
 
@@ -72,17 +74,17 @@ def decompressed_length(tokens: deque[str]) -> int:
 
 
 @benchmark
-def part_a(data: deque[str]) -> int:
+def part_a(data: Data) -> int:
     return len(decompress(data))
 
 
 @benchmark
-def part_b(data: deque[str]) -> int:
+def part_b(data: Data) -> int:
     return decompressed_length(data)
 
 
 @benchmark
-def parse(data: str) -> deque[str]:
+def parse(data: str) -> Data:
     return deque(TOKEN_RE.findall(data))
 
 

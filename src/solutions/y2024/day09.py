@@ -1,6 +1,9 @@
 from dataclasses import dataclass
 
+from library.parse import digits
 from utils.decorators import benchmark
+
+type Data = list[Block]
 
 
 @dataclass
@@ -69,34 +72,26 @@ def calculate_checksum(blocks: list[Block]) -> int:
 
 
 @benchmark
-def part_a(data: list[Block]) -> int:
+def part_a(data: Data) -> int:
     defragment_disk(data)  # No return as we simply modify the list in place.
     return calculate_checksum(data)
 
 
 @benchmark
-def part_b(data: list[Block]) -> int:
+def part_b(data: Data) -> int:
     super_defragment_disk(data)  # No return as we simply modify the list in place.
     return calculate_checksum(data)
 
 
 @benchmark
-def parse(data: str) -> list[Block]:
+def parse(data: str) -> Data:
     blocks: list[Block] = []
-    is_file = True
-    block_id = 0
-
-    for char in data.strip():
-        length = int(char)
-        if is_file:
-            for _ in range(length):
-                blocks.append(Block(id=block_id, type=True))
-            block_id += 1
+    # Digits alternate between file lengths and free-space lengths.
+    for i, length in enumerate(digits(data)):
+        if i % 2 == 0:
+            blocks.extend(Block(id=i // 2, type=True) for _ in range(length))
         else:
-            for _ in range(length):
-                blocks.append(Block(id=-1, type=False))
-        is_file = not is_file
-
+            blocks.extend(Block(id=-1, type=False) for _ in range(length))
     return blocks
 
 

@@ -1,7 +1,10 @@
 from math import prod
 from typing import Sequence
 
+from library.parse import int_lines
 from utils.decorators import benchmark
+
+type Data = list[int]
 
 
 def get_group_one(nums: Sequence[int], groups: int) -> list[list[int]]:
@@ -40,22 +43,22 @@ def get_group_one(nums: Sequence[int], groups: int) -> list[list[int]]:
 
 
 @benchmark
-def part_a(data: list[int]) -> int:
+def part_a(data: Data) -> int:
     partitions = get_group_one(data, 3)
     smallest = min(partitions, key=len)
     return prod(smallest)
 
 
 @benchmark
-def part_b(data: list[int]) -> int:
+def part_b(data: Data) -> int:
     partitions = get_group_one(data, 4)
     smallest = min(partitions, key=len)
     return prod(smallest)
 
 
 @benchmark
-def parse(data: str) -> list[int]:
-    return [int(d) for d in data.splitlines()]
+def parse(data: str) -> Data:
+    return int_lines(data)
 
 
 test_data_a = """1

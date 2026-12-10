@@ -1,8 +1,12 @@
+from collections.abc import Iterator
 from dataclasses import dataclass
 from math import prod
-from typing import Any, Iterator
+from typing import Any
 
+from library.parse import ints, lines
 from utils.decorators import benchmark
+
+type Data = list[Ingredient]
 
 
 @dataclass
@@ -45,37 +49,27 @@ def optimize(data: list[Ingredient], calorie_target: int | None) -> int:
             continue
 
         score = prod(properties)
-        if score > best:
-            best = score
+        best = max(best, score)
 
     return best
 
 
 @benchmark
-def part_a(data: list[Ingredient]) -> int:
+def part_a(data: Data) -> int:
     return optimize(data=data, calorie_target=None)
 
 
 @benchmark
-def part_b(data: list[Ingredient]) -> int:
+def part_b(data: Data) -> int:
     return optimize(data=data, calorie_target=500)
 
 
 @benchmark
-def parse(data: str) -> list[Ingredient]:
+def parse(data: str) -> Data:
     ingredients: list[Ingredient] = []
-    for line in data.splitlines():
-        info = line.split()
-        ingredients.append(
-            Ingredient(
-                name=info[0][:-1],
-                capacity=int(info[2].strip(",")),
-                durability=int(info[4].strip(",")),
-                flavour=int(info[6].strip(",")),
-                texture=int(info[8].strip(",")),
-                calories=int(info[10].strip(",")),
-            )
-        )
+    for line in lines(data):
+        name, _, rest = line.partition(":")
+        ingredients.append(Ingredient(name, *ints(rest)))
     return ingredients
 
 

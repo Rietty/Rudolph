@@ -1,6 +1,9 @@
 from dataclasses import dataclass, replace
 
+from library.parse import key_values
 from utils.decorators import benchmark
+
+type Data = dict[str, int]
 
 
 @dataclass(frozen=True)
@@ -136,7 +139,7 @@ def battle(state: State, mana_spent: int, hard_mode: bool = False) -> None:
 
 
 @benchmark
-def part_a(data: dict[str, int]) -> float:
+def part_a(data: Data) -> float:
     global BEST
     state = State(50, 500, data["hit points"], data["damage"], 0, 0, 0)
     battle(state, 0)
@@ -144,7 +147,7 @@ def part_a(data: dict[str, int]) -> float:
 
 
 @benchmark
-def part_b(data: dict[str, int]) -> float:
+def part_b(data: Data) -> float:
     global BEST
     state = State(50, 500, data["hit points"], data["damage"], 0, 0, 0)
     battle(state, 0, hard_mode=True)
@@ -152,12 +155,8 @@ def part_b(data: dict[str, int]) -> float:
 
 
 @benchmark
-def parse(data: str) -> dict[str, int]:
-    boss: dict[str, int] = {}
-    for line in data.splitlines():
-        info = line.strip().split(":")
-        boss[info[0].lower()] = int(info[1])
-    return boss
+def parse(data: str) -> Data:
+    return key_values(": ", str.lower, int)(data)
 
 
 test_data_a = """Hit Points: 13

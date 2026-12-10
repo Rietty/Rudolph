@@ -2,7 +2,10 @@ from collections import Counter
 from dataclasses import dataclass
 from string import ascii_lowercase as abc
 
+from library.parse import lines_of, pattern
 from utils.decorators import benchmark
+
+type Data = list[Room]
 
 
 def shift(text: str, n: int) -> str:
@@ -19,7 +22,7 @@ class Room:
 
 
 @benchmark
-def part_a(data: list[Room]) -> int:
+def part_a(data: Data) -> int:
     sum: int = 0
     for room in data:
         counter = Counter(c for c in room.name if c.isalpha())
@@ -31,7 +34,7 @@ def part_a(data: list[Room]) -> int:
 
 
 @benchmark
-def part_b(data: list[Room]) -> int:
+def part_b(data: Data) -> int:
     for room in data:
         counter = Counter(c for c in room.name if c.isalpha())
         top5 = sorted(counter.items(), key=lambda kv: (-kv[1], kv[0]))[:5]
@@ -44,13 +47,11 @@ def part_b(data: list[Room]) -> int:
 
 
 @benchmark
-def parse(data: str) -> list[Room]:
-    rooms: list[Room] = []
-    for line in data.splitlines():
-        head, checksum = line.rstrip("]").split("[")
-        name, sector_id = head.rsplit("-", 1)
-        rooms.append(Room(name, checksum, int(sector_id)))
-    return rooms
+def parse(data: str) -> Data:
+    room = pattern(r"([a-z-]+)-(\d+)\[(\w+)\]", str, int, str)
+    return [
+        Room(name, checksum, sector) for name, sector, checksum in lines_of(room)(data)
+    ]
 
 
 test_data_a = """aaaaa-bbb-z-y-x-123[abxyz]

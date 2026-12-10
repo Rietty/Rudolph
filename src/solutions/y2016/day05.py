@@ -2,9 +2,11 @@ import hashlib
 
 from utils.decorators import benchmark
 
+type Data = str
+
 
 @benchmark
-def part_a(data: str) -> str:
+def part_a(data: Data) -> str:
     password: str = ""
     index: int = 0
     while len(password) < 8:
@@ -20,7 +22,7 @@ def part_a(data: str) -> str:
 
 
 @benchmark
-def part_b(data: str) -> str:
+def part_b(data: Data) -> str:
     password: list[str] = [""] * 8
     index: int = 0
     while any(c == "" for c in password):
@@ -37,7 +39,7 @@ def part_b(data: str) -> str:
 
 
 @benchmark
-def parse(data: str) -> str:
+def parse(data: str) -> Data:
     return data.strip()
 
 

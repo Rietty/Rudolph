@@ -1,7 +1,10 @@
 from dataclasses import dataclass
 from itertools import permutations
 
+from library.parse import lines_of, pattern
 from utils.decorators import benchmark
+
+type Data = list[SeatingRule]
 
 
 @dataclass
@@ -37,12 +40,12 @@ def get_best_score(data: list[SeatingRule]) -> float:
 
 
 @benchmark
-def part_a(data: list[SeatingRule]) -> float:
+def part_a(data: Data) -> float:
     return get_best_score(data)
 
 
 @benchmark
-def part_b(data: list[SeatingRule]) -> float:
+def part_b(data: Data) -> float:
     people = get_people(data)
     for p in people:
         data.append(SeatingRule("self", p, 0, 1))
@@ -51,14 +54,12 @@ def part_b(data: list[SeatingRule]) -> float:
 
 
 @benchmark
-def parse(data: str) -> list[SeatingRule]:
-    rules: list[SeatingRule] = []
-    for line in data.splitlines():
-        a, _, gl, amount, _, _, _, _, _, _, b = line.split()
-        b = b.strip(".")
-        delta = 1 if gl == "gain" else -1
-        rules.append(SeatingRule(a, b, int(amount), delta))
-    return rules
+def parse(data: str) -> Data:
+    rule = pattern(r"(\w+) would (gain|lose) (\d+) .* to (\w+)", str, str, int, str)
+    return [
+        SeatingRule(a, b, amount, 1 if gl == "gain" else -1)
+        for a, gl, amount, b in lines_of(rule)(data)
+    ]
 
 
 test_data_a = """Alice would gain 54 happiness units by sitting next to Bob.

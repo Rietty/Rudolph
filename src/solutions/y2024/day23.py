@@ -1,10 +1,13 @@
 import networkx as nx
 
+from library.parse import lines_of, pair
 from utils.decorators import benchmark
+
+type Data = nx.Graph[str]
 
 
 @benchmark
-def part_a(data: nx.Graph[str]) -> int:
+def part_a(data: Data) -> int:
     return len(
         [
             cycle
@@ -15,18 +18,16 @@ def part_a(data: nx.Graph[str]) -> int:
 
 
 @benchmark
-def part_b(data: nx.Graph[str]) -> str:
+def part_b(data: Data) -> str:
     cliques: list[list[str]] = list(nx.find_cliques(data))
     largest_clique = max(cliques, key=len)
     return ",".join(sorted(largest_clique))
 
 
 @benchmark
-def parse(data: str) -> nx.Graph[str]:
+def parse(data: str) -> Data:
     graph: nx.Graph[str] = nx.Graph()
-    for line in data.splitlines():
-        u, v = line.split("-")
-        graph.add_edge(u, v)
+    graph.add_edges_from(lines_of(pair("-"))(data))
     return graph
 
 

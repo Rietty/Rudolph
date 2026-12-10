@@ -1,9 +1,12 @@
 from library.grid import Grid
+from library.parse import char_grid
 from utils.decorators import benchmark
+
+type Data = Grid[str]
 
 
 @benchmark
-def part_a(data: Grid[str]) -> int:
+def part_a(data: Data) -> int:
     count = 0
 
     for r in range(data.width):
@@ -18,7 +21,7 @@ def part_a(data: Grid[str]) -> int:
 
 
 @benchmark
-def part_b(data: Grid[str]) -> int:
+def part_b(data: Data) -> int:
     count = 0
     opposites = {"S": "M", "M": "S"}
 
@@ -41,8 +44,8 @@ def part_b(data: Grid[str]) -> int:
 
 
 @benchmark
-def parse(data: str) -> Grid[str]:
-    return Grid([list(line) for line in data.splitlines()])
+def parse(data: str) -> Data:
+    return char_grid(data)
 
 
 test_data_a = """MMMSXXMASM

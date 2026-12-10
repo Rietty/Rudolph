@@ -3,7 +3,10 @@ from collections import defaultdict
 from dataclasses import dataclass
 from functools import reduce
 
+from library.parse import ints, lines
 from utils.decorators import benchmark
+
+type Data = Robots
 
 WIDTH: typing.Final[int] = 101
 HEIGHT: typing.Final[int] = 103
@@ -41,7 +44,7 @@ def is_tree(robots: Robots) -> bool:
 
 
 @benchmark
-def part_a(data: Robots) -> int:
+def part_a(data: Data) -> int:
     for _ in range(100):
         for robot in data:
             robot.tick()
@@ -59,7 +62,7 @@ def part_a(data: Robots) -> int:
 
 
 @benchmark
-def part_b(data: Robots) -> int:
+def part_b(data: Data) -> int:
     seconds = 0
     while not is_tree(data):
         for robot in data:
@@ -69,12 +72,10 @@ def part_b(data: Robots) -> int:
 
 
 @benchmark
-def parse(data: str) -> Robots:
+def parse(data: str) -> Data:
     robots: Robots = []
-    for line in data.splitlines():
-        parts = line.split()
-        x1, y1 = map(int, parts[0][2:].split(","))
-        x2, y2 = map(int, parts[1][2:].split(","))
+    for line in lines(data):
+        x1, y1, x2, y2 = ints(line)
         robots.append(Robot((x1, y1), (x2, y2)))
     return robots
 

@@ -2,7 +2,10 @@ import math
 from collections import defaultdict
 from functools import reduce
 
+from library.parse import ints
 from utils.decorators import benchmark
+
+type Data = dict[int, int]
 
 
 def count_digits(n: int) -> int:
@@ -33,20 +36,20 @@ def apply_rules[T](data: dict[int, int]) -> defaultdict[int, int]:
 
 
 @benchmark
-def part_a(data: dict[int, int]) -> int:
+def part_a(data: Data) -> int:
     data = reduce(lambda data, _: apply_rules(data), range(25), data)
     return sum(data.values())
 
 
 @benchmark
-def part_b(data: dict[int, int]) -> int:
+def part_b(data: Data) -> int:
     data = reduce(lambda data, _: apply_rules(data), range(75), data)
     return sum(data.values())
 
 
 @benchmark
-def parse(data: str) -> dict[int, int]:
-    return {int(item): 1 for item in data.split()}
+def parse(data: str) -> Data:
+    return dict.fromkeys(ints(data), 1)
 
 
 test_data_a = """125 17"""

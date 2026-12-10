@@ -1,6 +1,9 @@
 import itertools
 
+from library.parse import char_grid
 from utils.decorators import benchmark
+
+type Data = tuple[dict[str, list[Coordinates]], int, int]
 
 type Coordinates = tuple[int, int]
 
@@ -41,7 +44,7 @@ def generate_antinode_line(
 
 
 @benchmark
-def part_a(data: tuple[dict[str, list[Coordinates]], int, int]) -> int:
+def part_a(data: Data) -> int:
     antennas, n, m = data
     antinodes: set[Coordinates] = set()
 
@@ -56,7 +59,7 @@ def part_a(data: tuple[dict[str, list[Coordinates]], int, int]) -> int:
 
 
 @benchmark
-def part_b(data: tuple[dict[str, list[Coordinates]], int, int]) -> int:
+def part_b(data: Data) -> int:
     antennas, n, m = data
     antinodes: set[Coordinates] = set()
 
@@ -71,14 +74,13 @@ def part_b(data: tuple[dict[str, list[Coordinates]], int, int]) -> int:
 
 
 @benchmark
-def parse(data: str) -> tuple[dict[str, list[Coordinates]], int, int]:
-    lines = data.splitlines()
+def parse(data: str) -> Data:
+    grid = char_grid(data)
     antennas: dict[str, list[Coordinates]] = {}
-    for y, line in enumerate(lines):
-        for x, char in enumerate(line):
-            if char != ".":
-                antennas.setdefault(char, []).append((x, y))
-    return antennas, len(lines[0]), len(lines)
+    for (y, x), char in grid.cells():
+        if char != ".":
+            antennas.setdefault(char, []).append((x, y))
+    return antennas, grid.width, grid.height
 
 
 test_data_a = """............

@@ -1,7 +1,9 @@
-import re
 import typing
 
+from library.parse import blocks_of, ints
 from utils.decorators import benchmark
+
+type Data = list[Machine]
 
 type Machine = tuple[int, int, int, int, int, int]
 OFFSET: typing.Final[int] = 10_000_000_000_000
@@ -20,7 +22,7 @@ def solve(machine: Machine, limit: int) -> int | None:
 
 
 @benchmark
-def part_a(data: list[Machine]) -> int:
+def part_a(data: Data) -> int:
     total = 0
     for machine in data:
         if (ans := solve(machine, 100)) is not None:
@@ -29,7 +31,7 @@ def part_a(data: list[Machine]) -> int:
 
 
 @benchmark
-def part_b(data: list[Machine]) -> int:
+def part_b(data: Data) -> int:
     total = 0
     for machine in data:
         ax, ay, bx, by, px, py = machine
@@ -40,18 +42,10 @@ def part_b(data: list[Machine]) -> int:
 
 
 @benchmark
-def parse(data: str) -> list[Machine]:
-    machines: list[Machine] = []
-    for block in data.split("\n\n"):
-        lines = block.split("\n")
-        values: list[int] = []
-        for line in lines:
-            match = re.search(r"X[+=](\d+), Y[+=](\d+)", line)
-            if match:
-                values.extend([int(match.group(1)), int(match.group(2))])
-        ax, ay, bx, by, px, py = values
-        machines.append((ax, ay, bx, by, px, py))
-    return machines
+def parse(data: str) -> Data:
+    return [
+        (ax, ay, bx, by, px, py) for ax, ay, bx, by, px, py in blocks_of(ints)(data)
+    ]
 
 
 test_data_a = """Button A: X+94, Y+34

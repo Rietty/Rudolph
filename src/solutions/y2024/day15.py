@@ -1,6 +1,9 @@
 import typing
 
+from library.parse import char_grid, lines, paragraphs
 from utils.decorators import benchmark
+
+type Data = tuple[Grid, list[str]]
 
 type Coordinates = tuple[int, int]
 type Location = tuple[Coordinates, str]
@@ -88,7 +91,7 @@ def scale_up_map(grid: Grid) -> Grid:
 
 
 @benchmark
-def part_a(data: tuple[Grid, list[str]]) -> int:
+def part_a(data: Data) -> int:
     grid, directions = data
     robot_pos: tuple[int, int] | None = None
 
@@ -118,21 +121,16 @@ def part_a(data: tuple[Grid, list[str]]) -> int:
 
 
 @benchmark
-def part_b(data: tuple[Grid, list[str]]) -> int:
+def part_b(data: Data) -> int:
     return 0
 
 
 @benchmark
-def parse(data: str) -> tuple[Grid, list[str]]:
+def parse(data: str) -> Data:
     # Parse the data in test_data_a into a grid (list of lists) and a list of directions.
-    grid: list[list[str]] = []
-    directions: list[str] = []
-    for line in data.splitlines():
-        if line.startswith("#"):
-            grid.append(list(line))
-        elif not line.startswith("\n"):
-            directions.extend(list(line))
-    return grid, directions
+    # The warehouse map comes first, then the moves wrapped over several lines.
+    warehouse, moves = paragraphs(data)
+    return char_grid(warehouse).grid, [*"".join(lines(moves))]
 
 
 test_data_a = """##########

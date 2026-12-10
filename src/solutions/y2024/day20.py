@@ -3,8 +3,10 @@ import itertools
 import networkx as nx
 
 from library.graph import graph_from_grid
-from library.grid import Grid
+from library.parse import char_grid
 from utils.decorators import benchmark
+
+type Data = tuple[nx.Graph[tuple[int, int]], tuple[int, int], tuple[int, int]]
 
 
 # Possible cheats are all the points within a specific (manhattan) distance.
@@ -47,7 +49,7 @@ def count_good_cheats(
 
 @benchmark
 def part_a(
-    data: tuple[nx.Graph[tuple[int, int]], tuple[int, int], tuple[int, int]],
+    data: Data,
 ) -> int:
     graph, start, end = data
     return count_good_cheats(graph, start, end, 2)
@@ -55,7 +57,7 @@ def part_a(
 
 @benchmark
 def part_b(
-    data: tuple[nx.Graph[tuple[int, int]], tuple[int, int], tuple[int, int]],
+    data: Data,
 ) -> int:
     graph, start, end = data
     return count_good_cheats(graph, start, end, 20)
@@ -64,8 +66,8 @@ def part_b(
 @benchmark
 def parse(
     data: str,
-) -> tuple[nx.Graph[tuple[int, int]], tuple[int, int], tuple[int, int]]:
-    grid = Grid([list(line) for line in data.splitlines()])
+) -> Data:
+    grid = char_grid(data)
     graph = graph_from_grid(
         grid,
         False,

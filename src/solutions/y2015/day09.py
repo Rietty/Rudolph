@@ -1,35 +1,35 @@
-from __future__ import annotations
-
-from itertools import permutations
-from typing import Sequence
+from collections.abc import Sequence
+from itertools import pairwise, permutations
 
 import networkx as nx
 
+from library.parse import lines_of, pattern
 from utils.decorators import benchmark
+
+type Data = nx.DiGraph[str]
 
 
 def route_length(data: nx.DiGraph[str], path: Sequence[str]) -> int:
-    return sum(data[u][v]["weight"] for u, v in zip(path, path[1:]))
+    return sum(data[u][v]["weight"] for u, v in pairwise(path))
 
 
 @benchmark
-def part_a(data: nx.DiGraph[str]) -> int:
+def part_a(data: Data) -> int:
     return min(route_length(data, p) for p in permutations(data.nodes))
 
 
 @benchmark
-def part_b(data: nx.DiGraph[str]) -> int:
+def part_b(data: Data) -> int:
     return max(route_length(data, p) for p in permutations(data.nodes))
 
 
 @benchmark
-def parse(data: str) -> nx.DiGraph[str]:
+def parse(data: str) -> Data:
     graph: nx.DiGraph[str] = nx.DiGraph()
-    for line in data.splitlines():
-        route, _, dist = line.partition(" = ")
-        src, _, dest = route.partition(" to ")
-        graph.add_edge(src, dest, weight=int(dist))
-        graph.add_edge(dest, src, weight=int(dist))
+    routes = lines_of(pattern(r"(\w+) to (\w+) = (\d+)", str, str, int))(data)
+    for src, dest, dist in routes:
+        graph.add_edge(src, dest, weight=dist)
+        graph.add_edge(dest, src, weight=dist)
     return graph
 
 

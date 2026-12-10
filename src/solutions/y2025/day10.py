@@ -5,7 +5,10 @@ import numpy as np
 from cvxpy.atoms.affine.sum import sum as cp_sum
 from scipy.optimize import Bounds, LinearConstraint, milp
 
+from library.parse import ints, lines
 from utils.decorators import benchmark
+
+type Data = Machines
 
 
 class Machine(TypedDict):
@@ -56,7 +59,7 @@ def specify_joltages(buttons: list[list[int]], target: list[int]) -> int:
 
 
 @benchmark
-def part_a(data: Machines) -> int:
+def part_a(data: Data) -> int:
     total = 0
     for _, m in enumerate(data, 1):
         if (w := configure_lights(m["i"], m["b"])) is not None:
@@ -65,7 +68,7 @@ def part_a(data: Machines) -> int:
 
 
 @benchmark
-def part_b(data: Machines) -> int:
+def part_b(data: Data) -> int:
     total = 0
     for m in data:
         if w := specify_joltages(m["b"], m["j"]):
@@ -74,14 +77,15 @@ def part_b(data: Machines) -> int:
 
 
 @benchmark
-def parse(data: str) -> Machines:
+def parse(data: str) -> Data:
     machines: Machines = []
 
-    for line in data.splitlines():
+    # Each line is [lights] (button) (button) ... {joltages}.
+    for line in lines(data):
         parts = line.split()
         i = [int(ch == "#") for ch in parts[0][1:-1]]
-        b = [[int(x) for x in part[1:-1].split(",")] for part in parts[1:-1]]
-        j = [int(x) for x in parts[-1][1:-1].split(",")]
+        b = [ints(part) for part in parts[1:-1]]
+        j = ints(parts[-1])
 
         machines.append({"i": i, "b": b, "j": j})
 

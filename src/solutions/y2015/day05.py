@@ -1,7 +1,10 @@
 import itertools
 import re
 
+from library.parse import lines
 from utils.decorators import benchmark
+
+type Data = list[str]
 
 
 def has_min_vowels(text: str, n: int = 3) -> bool:
@@ -37,18 +40,18 @@ def is_also_nice(s: str) -> bool:
 
 
 @benchmark
-def part_a(data: list[str]) -> int:
+def part_a(data: Data) -> int:
     return sum(is_nice(d) for d in data)
 
 
 @benchmark
-def part_b(data: list[str]) -> int:
+def part_b(data: Data) -> int:
     return sum(is_also_nice(d) for d in data)
 
 
 @benchmark
-def parse(data: str) -> list[str]:
-    return data.splitlines()
+def parse(data: str) -> Data:
+    return lines(data)
 
 
 test_data_a = """ugknbfddgicrmopn

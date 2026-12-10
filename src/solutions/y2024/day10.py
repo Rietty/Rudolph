@@ -1,12 +1,15 @@
 import networkx as nx
 
+from library.parse import digit_grid
 from utils.decorators import benchmark
+
+type Data = nx.DiGraph[tuple[int, int]]
 
 DIRECTIONS = [(0, 1), (1, 0), (0, -1), (-1, 0)]
 
 
 @benchmark
-def part_a(data: nx.DiGraph[tuple[int, int]]) -> int:
+def part_a(data: Data) -> int:
     start_nodes = [node for node in data.nodes if data.nodes[node]["weight"] == 0]
     end_nodes = [node for node in data.nodes if data.nodes[node]["weight"] == 9]
 
@@ -20,7 +23,7 @@ def part_a(data: nx.DiGraph[tuple[int, int]]) -> int:
 
 
 @benchmark
-def part_b(data: nx.DiGraph[tuple[int, int]]) -> int:
+def part_b(data: Data) -> int:
     start_nodes = [node for node in data.nodes if data.nodes[node]["weight"] == 0]
     end_nodes = [node for node in data.nodes if data.nodes[node]["weight"] == 9]
 
@@ -34,9 +37,9 @@ def part_b(data: nx.DiGraph[tuple[int, int]]) -> int:
 
 
 @benchmark
-def parse(data: str) -> nx.DiGraph[tuple[int, int]]:
+def parse(data: str) -> Data:
     graph: nx.DiGraph[tuple[int, int]] = nx.DiGraph()
-    grid = [list(map(int, line)) for line in data.splitlines()]
+    grid = digit_grid(data).grid
 
     for x in range(len(grid)):
         for y in range(len(grid[x])):

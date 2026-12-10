@@ -1,13 +1,16 @@
 from itertools import combinations
 
+from library.parse import int_lines
 from utils.decorators import benchmark
+
+type Data = list[int]
 
 TARGET = 150
 TEST_TARGET = 25
 
 
 @benchmark
-def part_a(data: list[int]) -> int:
+def part_a(data: Data) -> int:
     return len(
         [
             combo
@@ -19,7 +22,7 @@ def part_a(data: list[int]) -> int:
 
 
 @benchmark
-def part_b(data: list[int]) -> int:
+def part_b(data: Data) -> int:
     combos = [
         combo
         for k in range(1, len(data) + 1)
@@ -31,8 +34,8 @@ def part_b(data: list[int]) -> int:
 
 
 @benchmark
-def parse(data: str) -> list[int]:
-    return [int(d) for d in data.splitlines()]
+def parse(data: str) -> Data:
+    return int_lines(data)
 
 
 test_data_a = """20

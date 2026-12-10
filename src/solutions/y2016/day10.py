@@ -3,7 +3,10 @@ from math import prod
 
 import networkx as nx
 
+from library.parse import lines
 from utils.decorators import benchmark
+
+type Data = BotGraph
 
 type Node = tuple[str, int]
 type BotGraph = nx.MultiDiGraph[Node]
@@ -34,21 +37,21 @@ def simulate(
 
 
 @benchmark
-def part_a(data: BotGraph) -> int:
+def part_a(data: Data) -> int:
     comparer = simulate(data, 17, 61)[0]
     return -1 if comparer is None else comparer
 
 
 @benchmark
-def part_b(data: BotGraph) -> int:
+def part_b(data: Data) -> int:
     return prod(simulate(data, 17, 61)[1][i][0] for i in (0, 1, 2))
 
 
 @benchmark
-def parse(data: str) -> BotGraph:
+def parse(data: str) -> Data:
     g: BotGraph = nx.MultiDiGraph()
 
-    for line in data.strip().splitlines():
+    for line in lines(data):
         match line.split():
             case ["value", val, "goes", "to", "bot", bot]:
                 node: Node = ("bot", int(bot))

@@ -1,6 +1,9 @@
 import networkx as nx
 
+from library.parse import lines_of, pair, paragraphs, split_by
 from utils.decorators import benchmark
+
+type Data = tuple[nx.DiGraph[int], list[list[int]]]
 
 
 def path_exists(graph: nx.DiGraph[int], path: list[int]) -> bool:
@@ -8,7 +11,7 @@ def path_exists(graph: nx.DiGraph[int], path: list[int]) -> bool:
 
 
 @benchmark
-def part_a(data: tuple[nx.DiGraph[int], list[list[int]]]) -> int:
+def part_a(data: Data) -> int:
     graph, updates = data
 
     return sum(
@@ -17,7 +20,7 @@ def part_a(data: tuple[nx.DiGraph[int], list[list[int]]]) -> int:
 
 
 @benchmark
-def part_b(data: tuple[nx.DiGraph[int], list[list[int]]]) -> int:
+def part_b(data: Data) -> int:
     graph, updates = data
     fixed_incorrect: list[list[int]] = []
 
@@ -30,15 +33,10 @@ def part_b(data: tuple[nx.DiGraph[int], list[list[int]]]) -> int:
 
 
 @benchmark
-def parse(data: str) -> tuple[nx.DiGraph[int], list[list[int]]]:
-    r, u = data.split("\n\n")
-
-    rules: list[tuple[int, int]] = [
-        (int(a), int(b)) for rule in r.splitlines() for a, b in [rule.split("|")]
-    ]
-    updates: list[list[int]] = [
-        list(map(int, update.split(","))) for update in u.splitlines()
-    ]
+def parse(data: str) -> Data:
+    r, u = paragraphs(data)
+    rules = lines_of(pair("|", int, int))(r)
+    updates = lines_of(split_by(",", int))(u)
 
     graph: nx.DiGraph[int] = nx.DiGraph()
     graph.add_edges_from(rules)

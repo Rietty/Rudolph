@@ -1,5 +1,8 @@
 from library.geometry import Point, manhattan_distance
+from library.parse import split_by
 from utils.decorators import benchmark
+
+type Data = list[str]
 
 DIRS = [(0, 1), (1, 0), (0, -1), (-1, 0)]  # N, E, S, W
 
@@ -19,7 +22,7 @@ def travel(movement: str, x: int, y: int, direction: int) -> list[tuple[int, int
 
 
 @benchmark
-def part_a(data: list[str]) -> float:
+def part_a(data: Data) -> float:
     x: int = 0
     y: int = 0
     dir: int = 0
@@ -29,7 +32,7 @@ def part_a(data: list[str]) -> float:
 
 
 @benchmark
-def part_b(data: list[str]) -> float:
+def part_b(data: Data) -> float:
     x: int = 0
     y: int = 0
     dir: int = 0
@@ -47,8 +50,8 @@ def part_b(data: list[str]) -> float:
 
 
 @benchmark
-def parse(data: str) -> list[str]:
-    return [d.strip(",") for d in data.split()]
+def parse(data: str) -> Data:
+    return split_by(", ")(data)
 
 
 test_data_a = """R8, R4, R4, R8

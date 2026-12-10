@@ -1,6 +1,9 @@
 from dataclasses import dataclass
 
+from library.parse import ints, lines
 from utils.decorators import benchmark
+
+type Data = list[Reindeer]
 
 
 @dataclass
@@ -38,21 +41,21 @@ def race(data: list[Reindeer], time: int) -> list[Reindeer]:
 
 
 @benchmark
-def part_a(data: list[Reindeer]) -> int:
+def part_a(data: Data) -> int:
     return max(r.distance for r in race(data, 2503))
 
 
 @benchmark
-def part_b(data: list[Reindeer]) -> int:
+def part_b(data: Data) -> int:
     return max(r.points for r in race(data, 2503))
 
 
 @benchmark
-def parse(data: str) -> list[Reindeer]:
+def parse(data: str) -> Data:
     reindeer: list[Reindeer] = []
-    for line in data.splitlines():
-        info = line.split()
-        reindeer.append(Reindeer(info[0], int(info[3]), int(info[6]), int(info[13])))
+    for line in lines(data):
+        speed, fly, rest = ints(line)
+        reindeer.append(Reindeer(line.split()[0], speed, fly, rest))
     return reindeer
 
 

@@ -2,6 +2,8 @@ from itertools import groupby
 
 from utils.decorators import benchmark
 
+type Data = str
+
 
 def increment(s: str) -> str:
     head = s.rstrip("z")  # everything up to the last non-'z'
@@ -28,21 +30,24 @@ def has_two_double_letters(text: str) -> bool:
 
 
 @benchmark
-def part_a(data: str) -> str:
+def part_a(data: Data) -> str:
     while True:
         data = increment(data)
-        if has_straight_increase(data) and has_two_double_letters(data):
-            if not contains_any(data, "iol"):
-                return data
+        if (
+            has_straight_increase(data)
+            and has_two_double_letters(data)
+            and not contains_any(data, "iol")
+        ):
+            return data
 
 
 @benchmark
-def part_b(data: str) -> str:
+def part_b(data: Data) -> str:
     return part_a(part_a(data))
 
 
 @benchmark
-def parse(data: str) -> str:
+def parse(data: str) -> Data:
     return data.strip()
 
 

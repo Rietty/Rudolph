@@ -1,7 +1,10 @@
 from dataclasses import dataclass
 
 from library.grid import Grid
+from library.parse import ints, lines
 from utils.decorators import benchmark
+
+type Data = list[Instruction]
 
 
 @dataclass
@@ -50,14 +53,14 @@ def process_instructions(data: list[Instruction], grid: Grid[str]) -> Grid[str]:
 
 
 @benchmark
-def part_a(data: list[Instruction]) -> int:
+def part_a(data: Data) -> int:
     grid: Grid[str] = Grid([["." for _ in range(50)] for _ in range(6)])
     grid = process_instructions(data, grid)
     return grid.count("#")
 
 
 @benchmark
-def part_b(data: list[Instruction]) -> str:
+def part_b(data: Data) -> str:
     grid: Grid[str] = Grid([["." for _ in range(50)] for _ in range(6)])
     grid = process_instructions(data, grid)
     print(grid)
@@ -65,21 +68,16 @@ def part_b(data: list[Instruction]) -> str:
 
 
 @benchmark
-def parse(data: str) -> list[Instruction]:
+def parse(data: str) -> Data:
     instructions: list[Instruction] = []
-    for line in data.splitlines():
-        words = line.split()
-        match words[0]:
-            case "rect":
-                d = words[1].split("x")
-                instructions.append(Instruction(Create(sx=int(d[0]), sy=int(d[1]))))
-            case "rotate":
-                rotation = 1 if words[1] == "row" else 0
-                index = int(words[2].split("=")[1])
-                shift = int(words[4])
-                instructions.append(
-                    Instruction(Rotate(rotation=rotation, index=index, shift=shift))
-                )
+    for line in lines(data):
+        a, b = ints(line)
+        if line.startswith("rect"):
+            instructions.append(Instruction(Create(sx=a, sy=b)))
+        else:
+            rotation = 1 if " row " in line else 0
+            rotate = Rotate(rotation=rotation, index=a, shift=b)
+            instructions.append(Instruction(rotate))
     return instructions
 
 

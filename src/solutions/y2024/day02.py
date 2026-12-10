@@ -1,4 +1,7 @@
+from library.parse import int_table
 from utils.decorators import benchmark
+
+type Data = list[list[int]]
 
 
 def is_safe(row: list[int]) -> bool:
@@ -13,12 +16,12 @@ def is_safe(row: list[int]) -> bool:
 
 
 @benchmark
-def part_a(data: list[list[int]]) -> int:
+def part_a(data: Data) -> int:
     return sum(is_safe(row) for row in data)
 
 
 @benchmark
-def part_b(data: list[list[int]]) -> int:
+def part_b(data: Data) -> int:
     # For each row of data, check if it is safe or not.
     # If it is not safe, then check if removing any 1 element makes it safe.
     safe = 0
@@ -35,8 +38,8 @@ def part_b(data: list[list[int]]) -> int:
 
 
 @benchmark
-def parse(data: str) -> list[list[int]]:
-    return [[int(x) for x in line.split()] for line in data.strip().splitlines()]
+def parse(data: str) -> Data:
+    return int_table(data)
 
 
 test_data_a = """7 6 4 2 1

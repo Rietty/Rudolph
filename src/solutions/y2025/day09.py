@@ -4,7 +4,10 @@ from multiprocessing import Pool
 from shapely.geometry import Polygon, box
 
 from library.geometry import Point
+from library.parse import int_rows
 from utils.decorators import benchmark
+
+type Data = list[Point]
 
 
 # Returns the size of the area if it is within the polygon.
@@ -26,7 +29,7 @@ def area_within_bounding_box(
 
 
 @benchmark
-def part_a(data: list[Point]) -> float:
+def part_a(data: Data) -> float:
     best: float = 0
     for i in range(len(data)):
         x1, y1 = data[i].x, data[i].y
@@ -38,7 +41,7 @@ def part_a(data: list[Point]) -> float:
 
 
 @benchmark
-def part_b(data: list[Point]) -> int:
+def part_b(data: Data) -> int:
     poly = Polygon([(c.x, c.y) for c in data])
 
     pairs = [
@@ -54,10 +57,8 @@ def part_b(data: list[Point]) -> int:
 
 
 @benchmark
-def parse(data: str) -> list[Point]:
-    return [
-        Point(tuple(map(int, line.split(",")))) for line in data.splitlines() if line
-    ]
+def parse(data: str) -> Data:
+    return [Point.of(*row) for row in int_rows(data)]
 
 
 test_data_a = """7,1

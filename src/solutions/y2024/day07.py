@@ -1,4 +1,7 @@
+from library.parse import int_rows
 from utils.decorators import benchmark
+
+type Data = list[list[int]]
 
 
 def concat(a: int, b: int) -> int:
@@ -32,18 +35,18 @@ def can_make_target(target: int, nums: list[int], combine: bool = False) -> bool
 
 
 @benchmark
-def part_a(data: list[list[int]]) -> int:
+def part_a(data: Data) -> int:
     return sum([nums[0] for nums in data if can_make_target(nums[0], nums[1:])])
 
 
 @benchmark
-def part_b(data: list[list[int]]) -> int:
+def part_b(data: Data) -> int:
     return sum([nums[0] for nums in data if can_make_target(nums[0], nums[1:], True)])
 
 
 @benchmark
-def parse(data: str) -> list[list[int]]:
-    return [list(map(int, line.replace(":", "").split())) for line in data.splitlines()]
+def parse(data: str) -> Data:
+    return int_rows(data)
 
 
 test_data_a = """190: 10 19

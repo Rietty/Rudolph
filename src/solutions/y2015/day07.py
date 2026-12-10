@@ -3,7 +3,10 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from functools import cache
 
+from library.parse import lines_of
 from utils.decorators import benchmark
+
+type Data = dict[str, Gate]
 
 MASK = 0xFFFF
 
@@ -43,7 +46,7 @@ def parse_line(line: str) -> tuple[str, Gate]:
 
 
 @benchmark
-def part_a(data: dict[str, Gate]) -> int:
+def part_a(data: Data) -> int:
     @cache
     def signal(operand: Operand) -> int:
         if isinstance(operand, int):
@@ -55,14 +58,14 @@ def part_a(data: dict[str, Gate]) -> int:
 
 
 @benchmark
-def part_b(data: dict[str, Gate]) -> int:
+def part_b(data: Data) -> int:
     a = part_a(data)
     return part_a(data | {"b": Gate("SET", (a,))})
 
 
 @benchmark
-def parse(data: str) -> dict[str, Gate]:
-    return dict(parse_line(line) for line in data.splitlines())
+def parse(data: str) -> Data:
+    return dict(lines_of(parse_line)(data))
 
 
 test_data_a = """123 -> x
