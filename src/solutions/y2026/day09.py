@@ -70,7 +70,7 @@ def part_b(data: Data) -> int:
 
     solver = cp_model.CpSolver()
     if solver.solve(model) not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
-        raise ValueError("no single loop fits")
+        raise ValueError
 
     masks = {mask: ch for ch, (mask, _) in TILES.items() if ch != "#"}
     score = 0
