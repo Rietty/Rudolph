@@ -10,24 +10,48 @@ from typing import Self, cast
 from library.algorithms import astar
 from library.constants import Cardinals, Ordinals
 
+# A (row, col) coordinate or step.
 type Pos = tuple[int, int]
 
-_DIRS4: tuple[Pos, ...] = tuple(Cardinals)
-_DIRS8: tuple[Pos, ...] = _DIRS4 + tuple(Ordinals)
+# Neighbour steps clockwise from North: orthogonal first, then diagonals.
+_DIRS4: tuple[Pos, ...] = Cardinals
+_DIRS8: tuple[Pos, ...] = Cardinals + Ordinals
 
 
 def turn_right(d: Pos) -> Pos:
-    """Rotate a (row, col) direction vector 90 degrees clockwise."""
+    """Rotate a (row, col) direction vector 90 degrees clockwise.
+
+    Args:
+        d (Pos): Direction as a (row, col) step.
+
+    Returns:
+        Pos: The direction after turning right.
+    """
     return d[1], -d[0]
 
 
 def turn_left(d: Pos) -> Pos:
-    """Rotate a (row, col) direction vector 90 degrees counter-clockwise."""
+    """Rotate a (row, col) direction vector 90 degrees counter-clockwise.
+
+    Args:
+        d (Pos): Direction as a (row, col) step.
+
+    Returns:
+        Pos: The direction after turning left.
+    """
     return -d[1], d[0]
 
 
 def manhattan(a: Pos, b: Pos) -> int:
-    """Manhattan distance between two coordinates."""
+    """Manhattan distance between two coordinates.
+
+    Args:
+        a (Pos): First coordinate.
+        b (Pos): Second coordinate.
+
+    Returns:
+        int: Sum of the row and column differences.
+    """
     return abs(a[0] - b[0]) + abs(a[1] - b[1])
 
 
@@ -90,7 +114,13 @@ def rect_sum(prefix: list[list[int]], r0: int, c0: int, r1: int, c1: int) -> int
 
 
 class Grid[T]:
-    """Grid class to represent a two-dimensional grid of values."""
+    """Two-dimensional grid of values stored as a list of rows.
+
+    Attributes:
+        grid (list[list[T]]): The rows, indexed as grid[row][col].
+        width (int): Number of columns.
+        height (int): Number of rows.
+    """
 
     def __init__(self, grid: list[list[T]]) -> None:
         """Create a grid object from a list of lists.
@@ -130,49 +160,108 @@ class Grid[T]:
         return cls([[value] * width for _ in range(height)])
 
     def in_bounds(self, r: int, c: int) -> bool:
-        """Check whether a coordinate lies inside the grid."""
+        """Check whether a coordinate lies inside the grid.
+
+        Args:
+            r (int): Row.
+            c (int): Column.
+
+        Returns:
+            bool: True if (r, c) is a valid cell.
+        """
         return 0 <= r < self.height and 0 <= c < self.width
 
     def get(self, r: int, c: int, default: T | None = None) -> T | None:
-        """Get the value at a coordinate, or a default if it is out of bounds."""
+        """Get the value at a coordinate, or a default if it is out of bounds.
+
+        Args:
+            r (int): Row.
+            c (int): Column.
+            default (T | None, optional): Value for out-of-bounds coordinates. Defaults to None.
+
+        Returns:
+            T | None: The cell value, or default.
+        """
         if 0 <= r < self.height and 0 <= c < self.width:
             return self.grid[r][c]
         return default
 
     def get_wrapped(self, r: int, c: int) -> T:
-        """Get the value at a coordinate with toroidal wraparound."""
+        """Get the value at a coordinate with toroidal wraparound.
+
+        Args:
+            r (int): Row, taken modulo the height.
+            c (int): Column, taken modulo the width.
+
+        Returns:
+            T: The cell value.
+        """
         return self.grid[r % self.height][c % self.width]
 
     def set_value(self, r: int, c: int, value: T) -> None:
-        """Set the value at a coordinate."""
+        """Set the value at a coordinate.
+
+        Args:
+            r (int): Row.
+            c (int): Column.
+            value (T): New value for the cell.
+        """
         self.grid[r][c] = value
 
     def cells(self) -> Iterator[tuple[Pos, T]]:
-        """Iterate over ((row, col), value) pairs in row-major order."""
+        """Iterate over every cell in row-major order.
+
+        Yields:
+            tuple[Pos, T]: Each ((row, col), value) pair.
+        """
         for r, row in enumerate(self.grid):
             for c, value in enumerate(row):
                 yield (r, c), value
 
     def column(self, col: int) -> list[T]:
-        """Get a copy of a single column."""
+        """Get a copy of a single column.
+
+        Args:
+            col (int): Column index.
+
+        Returns:
+            list[T]: The column's values, top to bottom.
+        """
         return [row[col] for row in self.grid]
 
     def columns(self) -> Iterator[list[T]]:
-        """Iterate over the columns of the grid."""
+        """Iterate over the columns of the grid.
+
+        Returns:
+            Iterator[list[T]]: Each column as a new list, left to right.
+        """
         return (list(col) for col in zip(*self.grid))
 
     def copy(self) -> Self:
-        """Create a copy of the grid that does not share rows with the original."""
+        """Create a copy of the grid that does not share rows with the original.
+
+        Returns:
+            Self: The copied grid.
+        """
         return type(self)([row[:] for row in self.grid])
 
     def map_values[U](self, fn: Callable[[T], U]) -> Grid[U]:
-        """Create a new grid by applying a function to every cell."""
+        """Create a new grid by applying a function to every cell.
+
+        Args:
+            fn (Callable[[T], U]): Function applied to each value.
+
+        Returns:
+            Grid[U]: The transformed grid.
+        """
         return Grid([[fn(v) for v in row] for row in self.grid])
 
     def get_neighbours(
         self, r: int, c: int, diagonals: bool = False
     ) -> list[tuple[int, int]]:
-        """Obtain the neighbours of a cell at a given row, col in the grid. Always from clockwise starting from the top.
+        """Coordinates of the in-bounds neighbours of a cell, clockwise from the top.
+
+        Orthogonal neighbours come first, then diagonals when requested.
 
         Args:
             r (int): Row of the cell.
@@ -190,7 +279,7 @@ class Grid[T]:
         ]
 
     def get_neighbour_values(self, r: int, c: int, diagonals: bool = False) -> list[T]:
-        """Get the values of the neighbours of a cell at a given row, col in the grid.  Always from clockwise starting from the top.
+        """Values of the in-bounds neighbours of a cell, in the same order as get_neighbours.
 
         Args:
             r (int): Row of the cell.
@@ -206,7 +295,7 @@ class Grid[T]:
     def get_neighbour_rays(
         self, r: int, c: int, scaling: int, diagonals: bool = False
     ) -> list[list[tuple[int, int]]]:
-        """Get the values of the neighbours of a cell at a given row, col in the grid.  Always from clockwise starting from the top.
+        """Coordinates along a straight line out of a cell in each direction, clockwise from the top.
 
         Args:
             r (int): Row of the cell.
@@ -215,7 +304,7 @@ class Grid[T]:
             diagonals (bool, optional): If we should include diagonals of the cell. Defaults to False.
 
         Returns:
-            list[list[T]]: List of the values of the neighbours of the cell.
+            list[list[tuple[int, int]]]: One ray per direction, nearest cell first, cut short at the edge.
         """
         width, height = self.width, self.height
         rays: list[list[tuple[int, int]]] = []
@@ -236,7 +325,7 @@ class Grid[T]:
     def get_neighbour_ray_values(
         self, r: int, c: int, scaling: int, diagonals: bool = False
     ) -> list[list[T]]:
-        """Get the values of the neighbours of a cell at a given row, col in the grid.  Always from clockwise starting from the top.
+        """Values along a straight line out of a cell in each direction, clockwise from the top.
 
         Args:
             r (int): Row of the cell.
@@ -245,7 +334,7 @@ class Grid[T]:
             diagonals (bool, optional): If we should include diagonals of the cell. Defaults to False.
 
         Returns:
-            list[T]: List of the values of the neighbours of the cell.
+            list[list[T]]: One ray of values per direction, matching get_neighbour_rays.
         """
         grid = self.grid
         return [
@@ -271,7 +360,9 @@ class Grid[T]:
             c += dc
 
     def get_region(self, r: int, c: int, s: int) -> list[list[tuple[int, int]]]:
-        """Get the region of the grid around a given row, col in the grid. Of size s x s. So if s = 3, it will return a 3x3 grid around the cell.
+        """Coordinates of the s x s square centred on a cell, clipped to the grid.
+
+        Rows outside the grid are returned as empty lists so the row count stays s.
 
         Args:
             r (int): Row of the cell.
@@ -290,7 +381,9 @@ class Grid[T]:
         ]
 
     def get_region_values(self, r: int, c: int, s: int) -> list[list[T]]:
-        """Get the values of the region of the grid around a given row, col in the grid. Of size s x s. So if s = 3, it will return a 3x3 grid around the cell.
+        """Values of the s x s square centred on a cell, clipped to the grid.
+
+        Rows outside the grid are returned as empty lists so the row count stays s.
 
         Args:
             r (int): Row of the cell.
@@ -316,8 +409,9 @@ class Grid[T]:
             skip (int): Number of occurrences to skip.
 
         Returns:
-            tuple[int, int]: Row and column of the value in the grid.
+            tuple[int, int]: Row and column of the value, or (-1, -1) if not found.
         """
+        # Skip whole rows using list.count, then index within the matching row.
         for i, row in enumerate(self.grid):
             matches = row.count(value)
             if matches <= skip:
@@ -407,23 +501,43 @@ class Grid[T]:
                 row[col] = value
 
     def transpose(self) -> Self:
-        """Create a new grid with rows and columns swapped."""
+        """Create a new grid with rows and columns swapped.
+
+        Returns:
+            Self: The transposed grid.
+        """
         return type(self)([list(col) for col in zip(*self.grid)])
 
     def rotate_cw(self) -> Self:
-        """Create a new grid rotated 90 degrees clockwise."""
+        """Create a new grid rotated 90 degrees clockwise.
+
+        Returns:
+            Self: The rotated grid.
+        """
         return type(self)([list(col) for col in zip(*self.grid[::-1])])
 
     def rotate_ccw(self) -> Self:
-        """Create a new grid rotated 90 degrees counter-clockwise."""
+        """Create a new grid rotated 90 degrees counter-clockwise.
+
+        Returns:
+            Self: The rotated grid.
+        """
         return type(self)([list(col) for col in zip(*self.grid)][::-1])
 
     def flip_horizontal(self) -> Self:
-        """Create a new grid mirrored left to right."""
+        """Create a new grid mirrored left to right.
+
+        Returns:
+            Self: The mirrored grid.
+        """
         return type(self)([row[::-1] for row in self.grid])
 
     def flip_vertical(self) -> Self:
-        """Create a new grid mirrored top to bottom."""
+        """Create a new grid mirrored top to bottom.
+
+        Returns:
+            Self: The mirrored grid.
+        """
         return type(self)([row[:] for row in self.grid[::-1]])
 
     def crop(self, r0: int, c0: int, r1: int, c1: int) -> Self:
@@ -554,14 +668,8 @@ class Grid[T]:
                     queue.append((nr, nc))
         return dist
 
-    def bfs(
-        self,
-        start: Pos,
-        passable: Callable[[T], bool],
-        diagonals: bool = False,
-    ) -> dict[Pos, int]:
-        """Breadth-first step distances from a start cell to everything reachable."""
-        return self.distances(start=start, passable=passable, diagonals=diagonals)
+    # Alias: bfs is the same breadth-first search as distances.
+    bfs = distances
 
     def dijkstra(
         self,
@@ -589,13 +697,14 @@ class Grid[T]:
         while heap:
             d, pos = heappop(heap)
             if pos == end:
+                # Walk predecessor links back to start to rebuild the path.
                 path = [pos]
                 while pos in prev:
                     pos = prev[pos]
                     path.append(pos)
                 return d, path[::-1]
             if d > best.get(pos, inf):
-                continue
+                continue  # Stale heap entry.
             for dr, dc in dirs:
                 nr, nc = pos[0] + dr, pos[1] + dc
                 if not (0 <= nr < height and 0 <= nc < width):
@@ -621,22 +730,28 @@ class Grid[T]:
     ) -> int | None:
         """A* shortest path cost from start to end.
 
-        cost: maps the value of a cell being stepped onto to its step cost,
-            or None if the cell is impassable (e.g. lambda v: None if v == "#" else 1).
-        heuristic: lower bound on the remaining cost from a cell to end; must never
-            overestimate or the result may not be optimal. Defaults to Manhattan
-            distance, which is only valid for 4-way movement with costs >= 1.
-        diagonals: also allow the 4 diagonal neighbours (use a different heuristic).
+        Args:
+            start (Pos): Coordinate to start from.
+            end (Pos): Coordinate to reach.
+            cost (Callable[[T], int | None], optional): Step cost for the value of the cell being
+                entered, or None if impassable (e.g. lambda v: None if v == "#" else 1).
+                Defaults to 1 for every cell.
+            heuristic (Callable[[Pos, Pos], int], optional): Lower bound on the remaining cost
+                from a cell to end. It must never overestimate or the result may not be optimal.
+                Defaults to Manhattan distance, only valid for 4-way movement with costs >= 1.
+            diagonals (bool, optional): Also allow diagonal moves (use a different heuristic).
 
-        Returns the total cost, or None if end is unreachable.
+        Returns:
+            int | None: The total cost, or None if end is unreachable.
         """
+        grid = self.grid
         return astar(
             start,
             lambda p: p == end,
             lambda p: (
                 (q, c)
                 for q in self.get_neighbours(*p, diagonals)
-                if (c := cost(self[q[0]][q[1]])) is not None
+                if (c := cost(grid[q[0]][q[1]])) is not None
             ),
             lambda p: heuristic(p, end),
         )
@@ -654,6 +769,7 @@ class Grid[T]:
             list[list[int]]: Table of size (height + 1) x (width + 1).
         """
         table = [[0] * (self.width + 1)]
+        # Each row is the row above plus the running total of this row.
         for row in self.grid:
             nums = list(map(key, row)) if key else cast(list[int], row)
             table.append([0, *map(add, table[-1][1:], accumulate(nums))])

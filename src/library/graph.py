@@ -34,6 +34,7 @@ def graph_from_grid[T](
     """
     rows = grid.grid
     height, width = grid.height, grid.width
+    # Precompute which cells become nodes, picking the cheapest test for the given filters.
     allowed_set = None if allowed is None else frozenset(allowed)
     blocked_set = frozenset(blocked or ())
 
@@ -55,51 +56,47 @@ def graph_from_grid[T](
     )
 
     edges: list[tuple[tuple[int, int], tuple[int, int]]] = []
+
+    def link(here: tuple[int, int], there: tuple[int, int], a: T, b: T) -> None:
+        """Record the edge(s) between two adjacent nodes.
+
+        Args:
+            here (tuple[int, int]): First cell.
+            there (tuple[int, int]): Neighbouring cell.
+            a (T): Value at here.
+            b (T): Value at there.
+        """
+        if function is None:
+            edges.append((here, there))
+            if directed:
+                edges.append((there, here))
+        elif directed:
+            if function(a, b):
+                edges.append((here, there))
+            if function(b, a):
+                edges.append((there, here))
+        elif function(a, b) or function(b, a):
+            edges.append((here, there))
+
     last_row = height - 1
     last_col = width - 1
 
+    # Only look right and down, so every adjacent pair is visited exactly once.
     for r in range(height):
         row = rows[r]
         ok_row = ok[r]
         has_below = r < last_row
+        # On the last row these alias the current row but are never read.
         below = rows[r + 1 if has_below else r]
         ok_below = ok[r + 1 if has_below else r]
 
         for c in range(width):
             if not ok_row[c]:
                 continue
-            here = (r, c)
-            a = row[c]
-
             if c < last_col and ok_row[c + 1]:
-                there = (r, c + 1)
-                b = row[c + 1]
-                if function is None:
-                    edges.append((here, there))
-                    if directed:
-                        edges.append((there, here))
-                elif directed:
-                    if function(a, b):
-                        edges.append((here, there))
-                    if function(b, a):
-                        edges.append((there, here))
-                elif function(a, b) or function(b, a):
-                    edges.append((here, there))
-
+                link((r, c), (r, c + 1), row[c], row[c + 1])
             if has_below and ok_below[c]:
-                there = (r + 1, c)
-                b = below[c]
-                if function is None:
-                    edges.append((here, there))
-                    if directed:
-                        edges.append((there, here))
-                elif directed:
-                    if function(a, b):
-                        edges.append((here, there))
-                    if function(b, a):
-                        edges.append((there, here))
-                elif function(a, b) or function(b, a):
-                    edges.append((here, there))
+                link((r, c), (r + 1, c), row[c], below[c])
 
     graph.add_edges_from(edges)
     return graph
@@ -130,6 +127,7 @@ def weighted_graph_from_grid[T](
     )
 
     edges: list[tuple[tuple[int, int], tuple[int, int], float]] = []
+    # Each adjacent pair gets both directions, each weighted by its destination cell.
     for r in range(height):
         row = costs[r]
         for c in range(width):
@@ -161,6 +159,7 @@ def count_paths_dag[N: Hashable](graph: nx.DiGraph[N], source: N, target: N) -> 
     Raises:
         nx.NetworkXUnfeasible: If the graph contains a cycle.
     """
+    # Push path counts forward in topological order so each node is final when read.
     ways: dict[N, int] = {source: 1}
     for node in nx.topological_sort(graph):
         n = ways.get(node, 0)
@@ -199,6 +198,7 @@ def compress_graph[N: Hashable](
     out.add_nodes_from(survivors)
 
     for u in survivors:
+        # Walk every corridor leaving a survivor until it reaches the next survivor.
         for v in graph[u]:
             prev, cur = u, v
             dist = graph[u][v].get(weight, 1)
@@ -208,7 +208,7 @@ def compress_graph[N: Hashable](
                 dist += graph[cur][nxt].get(weight, 1)
                 prev, cur = cur, nxt
             if cur == u:
-                continue
+                continue  # A loop back to the start is useless for paths.
             if out.has_edge(u, cur):
                 dist = combine(out[u][cur][weight], dist)
             out.add_edge(u, cur, **{weight: dist})
@@ -236,12 +236,20 @@ def longest_simple_path[N: Hashable](
     Returns:
         float | None: Total weight of the longest path, or None if target is unreachable.
     """
+    # Number the nodes so the visited set can be a single integer bitmask.
     index = {n: i for i, n in enumerate(graph)}
     adj = [[(index[v], d.get(weight, 1)) for v, d in graph[u].items()] for u in graph]
     goal = index[target]
     best: float = -1
 
     def dfs(u: int, seen: int, dist: float) -> None:
+        """Try every unvisited neighbour of a node, recording the best distance at the goal.
+
+        Args:
+            u (int): Index of the current node.
+            seen (int): Bitmask of visited node indices.
+            dist (float): Length of the path so far.
+        """
         nonlocal best
         if u == goal:
             best = max(best, dist)
@@ -310,6 +318,7 @@ def shortest_tour[N: Hashable](
     if k == 0:
         return 0, [start]
 
+    # best[mask][j]: cheapest cost to visit exactly the nodes in mask, ending at others[j].
     full = (1 << k) - 1
     best = [[inf] * k for _ in range(1 << k)]
     parent = [[-1] * k for _ in range(1 << k)]
@@ -341,6 +350,7 @@ def shortest_tour[N: Hashable](
     if total == inf:
         return None
 
+    # Rebuild the visiting order by following parent pointers back from the best end.
     order: list[N] = []
     mask = full
     while j != -1:

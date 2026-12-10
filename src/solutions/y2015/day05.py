@@ -1,3 +1,4 @@
+import itertools
 import re
 
 from utils.decorators import benchmark
@@ -12,7 +13,7 @@ def contains_any(text: str, needles: list[str]) -> bool:
 
 
 def has_double_letter(text: str) -> bool:
-    return any(a == b and a.isalpha() for a, b in zip(text, text[1:]))
+    return any(a == b and a.isalpha() for a, b in itertools.pairwise(text))
 
 
 def has_repeated_pair(text: str) -> bool:
@@ -24,19 +25,15 @@ def has_sandwich(text: str) -> bool:
 
 
 def is_nice(s: str) -> bool:
-    if (
+    return bool(
         has_min_vowels(s, 3)
         and has_double_letter(s)
         and not contains_any(s, ["ab", "cd", "pq", "xy"])
-    ):
-        return True
-    return False
+    )
 
 
 def is_also_nice(s: str) -> bool:
-    if has_repeated_pair(s) and has_sandwich(s):
-        return True
-    return False
+    return bool(has_repeated_pair(s) and has_sandwich(s))
 
 
 @benchmark

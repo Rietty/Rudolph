@@ -1,6 +1,8 @@
+# General-purpose search, simulation and solving algorithms over arbitrary state.
 from collections.abc import Callable, Hashable, Iterable, Iterator, Sequence
 from heapq import heappop, heappush
 from itertools import accumulate, count, product, repeat
+from math import inf
 
 import numpy as np
 
@@ -20,6 +22,7 @@ def propagate[N: Hashable, V](
     Returns:
         dict[N, set[V]]: The same domains, narrowed. A node left with one value is deduced.
     """
+    # Worklist of nodes to re-check; a node is re-queued whenever a neighbour shrinks.
     todo = set(domains)
     while todo:
         p = todo.pop()
@@ -46,12 +49,14 @@ def iterate[S: Hashable](step: Callable[[S], S], state: S, n: int) -> S:
     Returns:
         S: The state after n steps.
     """
+    # seen maps each state to the step it first appeared at, in insertion order.
     seen: dict[S, int] = {}
     s = state
     for i, s in enumerate(
         accumulate(repeat(None, n), lambda s, _: step(s), initial=state)
     ):
         if (start := seen.setdefault(s, i)) != i:
+            # Cycle of length i - start found: jump to the equivalent step inside it.
             return [*seen][start + (n - start) % (i - start)]
     return s
 
@@ -70,8 +75,11 @@ def linsolve[K: Hashable](
         dict[K, np.ndarray]: Value of every unknown. Round with np.rint when the answer is integral.
     """
     coeffs, rhs = zip(*equations)
-    names = list(dict.fromkeys(k for c in coeffs for k in c))
+    names = list(
+        dict.fromkeys(k for c in coeffs for k in c)
+    )  # Unknowns, first-seen order.
     A = np.array([[c.get(k, 0) for k in names] for c in coeffs], dtype=float)
+    # Least squares also copes with over-determined but consistent systems.
     x = np.linalg.lstsq(A, np.array(rhs, dtype=float), rcond=None)[0]
     return dict(zip(names, x))
 
@@ -98,15 +106,19 @@ def astar[S: Hashable](
 ) -> int | None:
     """Generic A* search over any hashable state space.
 
-    start: the initial state.
-    is_goal: returns True for a state that satisfies the goal.
-    neighbours: yields (next_state, step_cost) pairs for a state. Costs must be >= 0.
-    heuristic: lower bound on the remaining cost from a state to a goal; must never
-        overestimate or the result may not be optimal. The default of 0 makes this
-        plain Dijkstra.
+    Args:
+        start (S): The initial state.
+        is_goal (Callable[[S], bool]): Returns True for a state that satisfies the goal.
+        neighbours (Callable[[S], Iterable[tuple[S, int]]]): Yields (next_state, step_cost)
+            pairs for a state. Costs must be >= 0.
+        heuristic (Callable[[S], int], optional): Lower bound on the remaining cost from a
+            state to a goal. It must never overestimate or the result may not be optimal.
+            Defaults to 0, which makes this plain Dijkstra.
 
-    Returns the minimum total cost to reach a goal state, or None if none is reachable.
+    Returns:
+        int | None: Minimum total cost to reach a goal state, or None if none is reachable.
     """
+    # The counter breaks ties so states themselves never need to be comparable.
     tie = count()
     best = {start: 0}
     heap = [(heuristic(start), 0, next(tie), start)]
@@ -115,9 +127,10 @@ def astar[S: Hashable](
         if is_goal(s):
             return d
         if d > best[s]:
-            continue
+            continue  # Stale entry: a cheaper route to s was already expanded.
         for t, c in neighbours(s):
-            if d + c < best.get(t, 10**9):
-                best[t] = d + c
-                heappush(heap, (d + c + heuristic(t), d + c, next(tie), t))
+            nd = d + c
+            if nd < best.get(t, inf):
+                best[t] = nd
+                heappush(heap, (nd + heuristic(t), nd, next(tie), t))
     return None
