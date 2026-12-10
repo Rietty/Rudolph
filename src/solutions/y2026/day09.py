@@ -41,7 +41,7 @@ def part_a(data: Data) -> int:
     )
 
 
-@benchmark(runs=1)
+@benchmark
 def part_b(data: Data) -> int:
     g = data.pad("#")
     open_ = [p for p, v in g.cells() if v != "#"]
