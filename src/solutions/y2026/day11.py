@@ -81,7 +81,7 @@ def parse(data: str) -> Data:
             case ["acc", "=", x, "-", "acc", *rest]:
                 op = "sub"
             case _:
-                raise ValueError(f"Invalid line: {line!r}")
+                raise ValueError
         match rest:
             case ["if", "acc", cmp, limit]:
                 instructions.append((op, int(x), (cmp, int(limit))))
