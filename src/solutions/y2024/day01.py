@@ -21,8 +21,6 @@ def part_b(data: Data) -> int:
 
 @benchmark
 def parse(data: str) -> Data:
-    # For each line, split it into 2 numbers, put first in list 1, second in list 2.
-    # Return a list of the two lists.
     return [list(col) for col in columns()(data)]
 
 
