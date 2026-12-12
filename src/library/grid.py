@@ -1,6 +1,6 @@
 # Grid implementation that can be useful for various problems.
 from collections import deque
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterable, Iterator
 from heapq import heappop, heappush
 from itertools import accumulate, pairwise
 from math import gcd, inf
@@ -632,6 +632,42 @@ class Grid[T]:
             seen |= region
             found.append(region)
         return found
+
+    def dfs(
+        self,
+        start: Pos,
+        side: Pos,
+        moves: Callable[[T, Pos], Iterable[tuple[Pos, int]]],
+    ) -> Iterator[tuple[Pos, Pos, int]]:
+        """Depth-first walk where the moves out of a cell depend on the side it was entered from.
+
+        Each (cell, side) state is visited once, so loops terminate, but costs are only
+        guaranteed to be shortest when there is a single route to each cell.
+
+        Args:
+            start (Pos): Coordinate to walk from.
+            side (Pos): Side of the start cell to enter from, as a (row, col) step.
+            moves (Callable[[T, Pos], Iterable[tuple[Pos, int]]]): Maps a cell value and entry side to (direction, cost) moves.
+
+        Yields:
+            tuple[Pos, Pos, int]: Each move as (cell, direction, total cost), including moves that leave the grid.
+        """
+        grid, width, height = self.grid, self.width, self.height
+        seen = {(start, side)}
+        stack = [(start, side, 0)]
+        while stack:
+            pos, side, cost = stack.pop()
+            r, c = pos
+            for d, step in moves(grid[r][c], side):
+                total = cost + step
+                yield pos, d, total
+                dr, dc = d
+                nr, nc = r + dr, c + dc
+                if 0 <= nr < height and 0 <= nc < width:
+                    state = (nr, nc), (-dr, -dc)
+                    if state not in seen:
+                        seen.add(state)
+                        stack.append((*state, total))
 
     def distances(
         self,

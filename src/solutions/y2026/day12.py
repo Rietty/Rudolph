@@ -1,9 +1,7 @@
+from collections import defaultdict
 from itertools import combinations
 
-import networkx as nx
-
 from library.constants import Cardinals
-from library.graph import distances_between
 from library.grid import Grid, Pos
 from library.parse import char_grid, paragraphs
 from utils.decorators import benchmark
@@ -19,19 +17,18 @@ Cells: Costs = {".": dict.fromkeys(Sides, 0), "#": {}}
 
 def crossings(grid: Grid[str], costs: Costs) -> dict[tuple[Pos, Pos], int]:
     h, w = grid.height, grid.width
-    doors = {(dr, dc): (h - 1 + dr * h, w - 1 + dc * w) for dr, dc in Cardinals}
-    graph: nx.Graph[Pos] = nx.Graph()
-    graph.add_nodes_from(doors.values())
-    graph.add_weighted_edges_from(
-        ((2 * r + a[0], 2 * c + a[1]), (2 * r + b[0], 2 * c + b[1]), steps + 1)
-        for (r, c), cell in grid.cells()
-        for (a, b), steps in costs[cell].items()
-    )
-    dist = distances_between(graph, doors.values(), "weight")
+    doors = {(dr, dc): (h // 2 * (1 + dr), w // 2 * (1 + dc)) for dr, dc in Cardinals}
+    moves: defaultdict[tuple[str, Pos], list[tuple[Pos, int]]] = defaultdict(list)
+    for cell, sides in costs.items():
+        for (a, b), steps in sides.items():
+            moves[cell, a].append((b, steps + 1))
+            moves[cell, b].append((a, steps + 1))
+
     return {
-        (a, b): int(dist[doors[a]][doors[b]]) - 1
-        for a, b in Sides
-        if doors[b] in dist[doors[a]]
+        (a, b): cost - 1
+        for a in Cardinals[:-1]
+        for pos, b, cost in grid.dfs(doors[a], a, lambda cell, side: moves[cell, side])
+        if pos == doors[b] and (a, b) in Sides
     }
 
 
@@ -50,7 +47,8 @@ def layered_costs(rooms: Data, layers: int) -> Costs:
 
 
 def left_to_right(rooms: Data, name: str, layers: int) -> int | None:
-    return layered_costs(rooms, layers + 2)[name].get((East, West))
+    costs = layered_costs(rooms, layers + 1)
+    return crossings(rooms[name][0], costs).get((East, West))
 
 
 @benchmark
