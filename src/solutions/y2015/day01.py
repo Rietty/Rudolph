@@ -1,3 +1,5 @@
+from itertools import accumulate
+
 from utils.decorators import benchmark
 
 type Data = str
@@ -11,12 +13,8 @@ def part_a(data: Data) -> int:
 
 @benchmark
 def part_b(data: Data) -> int:
-    while True:
-        floor = 0
-        for i, c in enumerate(data):
-            floor += 1 if c == "(" else -1
-            if floor == -1:
-                return i + 1
+    floors = accumulate(1 if c == "(" else -1 for c in data)
+    return next(i for i, floor in enumerate(floors, 1) if floor == -1)
 
 
 @benchmark
